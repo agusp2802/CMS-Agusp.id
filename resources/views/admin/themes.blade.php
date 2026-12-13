@@ -42,6 +42,18 @@
             </div>
         </div>
 
+        @if($hiddenThemes)
+            <div class="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm dark:border-slate-700">
+                <span class="text-slate-500">Tema bawaan yang dihapus:</span>
+                @foreach($hiddenThemes as $hk => $hn)
+                    <form method="POST" action="{{ route('admin.themes.restore') }}">@csrf <input type="hidden" name="theme" value="{{ $hk }}"><button class="pill bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700 dark:bg-slate-800 dark:text-slate-300" title="Pulihkan {{ $hn }}">↺ {{ $hn }}</button></form>
+                @endforeach
+                @if(count($hiddenThemes) > 1)
+                    <form method="POST" action="{{ route('admin.themes.restore') }}" class="ml-auto">@csrf<button class="text-xs font-semibold text-brand-600 hover:underline">Pulihkan semua</button></form>
+                @endif
+            </div>
+        @endif
+
         <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             @foreach($themes as $key => $t)
                 @php($active = $theme->key === $key)
@@ -72,9 +84,12 @@
                             @csrf <input type="hidden" name="theme" value="{{ $key }}">
                             <button class="btn w-full py-2 {{ $active ? 'border border-slate-200 text-slate-500 dark:border-slate-700' : 'bg-slate-900 text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900' }}" @disabled($active)>{{ $active ? 'Sedang dipakai' : 'Aktifkan' }}</button>
                         </form>
-                        @if(! $t['builtin'] && ! $active)
-                            <form method="POST" action="{{ route('admin.themes.destroy', $key) }}" class="mt-2 text-center" onsubmit="return confirm('Hapus tema {{ $t['name'] }}?')">@csrf @method('DELETE')<button class="text-xs text-rose-600 hover:underline">Hapus tema</button></form>
-                        @endif
+                        @unless($active)
+                            <form method="POST" action="{{ route('admin.themes.destroy', $key) }}" class="mt-2 text-center"
+                                  onsubmit="return confirm(@js($t['builtin'] ? 'Hapus tema '.$t['name'].' dari galeri? Tema bawaan bisa dipulihkan lagi nanti.' : 'Hapus permanen tema '.$t['name'].'? File tema akan dihapus dan tidak bisa dikembalikan.'))">
+                                @csrf @method('DELETE')<button class="text-xs text-rose-600 hover:underline">Hapus tema</button>
+                            </form>
+                        @endunless
                     </div>
                 </div>
             @endforeach

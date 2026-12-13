@@ -44,6 +44,14 @@ class ThemeRepository
         return $themes;
     }
 
+    /** Tema yang tampil di galeri admin: semua tema, kecuali tema bawaan yang sudah dihapus (disembunyikan). */
+    public static function visible(?\App\Models\Setting $setting = null): array
+    {
+        $hidden = (array) (($setting ?? \App\Models\Setting::current())->hidden_themes ?? []);
+
+        return array_diff_key(self::all(), array_flip($hidden));
+    }
+
     public static function find(string $key): ?array
     {
         return self::all()[$key] ?? null;

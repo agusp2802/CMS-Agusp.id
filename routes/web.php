@@ -39,6 +39,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('themes/upload', [Admin\ThemeController::class, 'upload'])->name('themes.upload');
         Route::get('themes/export', [Admin\ThemeController::class, 'export'])->name('themes.export');
         Route::get('themes/sample', [Admin\ThemeController::class, 'sample'])->name('themes.sample');
+        Route::post('themes/restore', [Admin\ThemeController::class, 'restore'])->name('themes.restore');
         Route::delete('themes/{key}', [Admin\ThemeController::class, 'destroy'])->name('themes.destroy');
         Route::post('themes/reset', [Admin\ThemeController::class, 'reset'])->name('themes.reset');
 

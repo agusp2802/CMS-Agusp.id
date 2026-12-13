@@ -20,7 +20,9 @@ class ThemeController extends Controller
         return view('admin.themes', [
             'setting' => $setting,
             'theme' => Theme::current($setting),
-            'themes' => ThemeRepository::all(),
+            'themes' => ThemeRepository::visible($setting),
+            'hiddenThemes' => collect((array) ($setting->hidden_themes ?? []))
+                ->mapWithKeys(fn ($k) => [$k => config("themes.themes.$k.name")])->filter()->all(),
             'fonts' => config('themes.fonts'),
             'layouts' => config('themes.layouts'),
         ]);
@@ -28,7 +30,7 @@ class ThemeController extends Controller
 
     public function activate(Request $request)
     {
-        $themes = ThemeRepository::all();
+        $themes = ThemeRepository::visible();
         $data = $request->validate(['theme' => ['required', Rule::in(array_keys($themes))]]);
         $name = $themes[$data['theme']]['name'];
         $setting = $this->setting();
@@ -100,15 +102,37 @@ class ThemeController extends Controller
 
     public function destroy(string $key)
     {
-        $theme = ThemeRepository::find($key);
-        abort_if(! $theme || $theme['builtin'], 404);
-        if (Setting::current()->active_template === $key) {
+        $setting = $this->setting();
+        $theme = ThemeRepository::visible($setting)[$key] ?? null;
+        abort_if(! $theme, 404);
+        if ($setting->active_template === $key) {
             return back()->with('error', 'Tema yang sedang aktif tidak bisa dihapus. Aktifkan tema lain dulu.');
         }
+
+        if ($theme['builtin']) {
+            // Tema bawaan tertanam di kode, jadi "dihapus" = disembunyikan dan bisa dipulihkan kapan saja.
+            $setting->forceFill(['hidden_themes' => array_values(array_unique([...(array) $setting->hidden_themes, $key]))])->save();
+            Audit::log('themes', 'delete', 'Menghapus tema bawaan '.$theme['name']);
+
+            return back()->with('success', 'Tema '.$theme['name'].' dihapus dari galeri. Bisa dipulihkan lewat tautan “Pulihkan” di atas galeri.');
+        }
+
         ThemeRepository::delete($key);
         Audit::log('themes', 'delete', 'Menghapus tema '.$theme['name']);
 
-        return back()->with('success', 'Tema '.$theme['name'].' dihapus.');
+        return back()->with('success', 'Tema '.$theme['name'].' dihapus permanen.');
+    }
+
+    public function restore(Request $request)
+    {
+        $setting = $this->setting();
+        $hidden = (array) $setting->hidden_themes;
+        $key = $request->input('theme');
+        $restored = $key ? array_intersect($hidden, [$key]) : $hidden;
+        $setting->forceFill(['hidden_themes' => array_values(array_diff($hidden, $restored)) ?: null])->save();
+        Audit::log('themes', 'restore', 'Memulihkan tema bawaan: '.implode(', ', $restored));
+
+        return back()->with('success', count($restored) > 1 ? 'Semua tema bawaan dipulihkan.' : 'Tema dipulihkan.');
     }
 
     public function export()

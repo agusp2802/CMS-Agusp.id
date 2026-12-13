@@ -10,6 +10,7 @@ class Setting extends Model
 
     protected $casts = [
         'theme_options' => 'array',
+        'hidden_themes' => 'array',
         'store_enabled' => 'boolean',
         'seo_indexing_enabled' => 'boolean',
     ];

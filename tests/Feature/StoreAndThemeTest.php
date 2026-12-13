@@ -126,6 +126,7 @@ class StoreAndThemeTest extends TestCase
     public function test_business_layout_theme(): void
     {
         $this->actingAs(User::first());
+        $this->post('/admin/themes/reset')->assertRedirect();
         $this->post('/admin/themes/activate', ['theme' => 'mentari'])->assertRedirect();
         $this->get('/')->assertOk()
             ->assertSee('--ink:#2c2a5a', false)->assertSee('background-color:#fff7ef', false)
@@ -151,6 +152,28 @@ class StoreAndThemeTest extends TestCase
         $this->assertSame('Judul hero uji', $opts['hero_title']);
         $this->assertArrayNotHasKey('sections', $opts);
         $this->get('/')->assertOk()->assertDontSee('Total dibaca');
+    }
+
+    public function test_delete_and_restore_builtin_theme(): void
+    {
+        $this->actingAs(User::first());
+        $this->post('/admin/themes/activate', ['theme' => 'prism'])->assertRedirect();
+
+        // Tema aktif tidak bisa dihapus.
+        $this->delete('/admin/themes/prism')->assertSessionHas('error');
+
+        $this->delete('/admin/themes/candy')->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(['candy'], Setting::first()->hidden_themes);
+        $this->get('/admin/themes')->assertOk()->assertSee('↺ Candy');
+        $this->post('/admin/themes/activate', ['theme' => 'candy'])->assertSessionHasErrors('theme');
+        $this->delete('/admin/themes/candy')->assertNotFound();
+
+        $this->delete('/admin/themes/noir')->assertRedirect();
+        $this->post('/admin/themes/restore', ['theme' => 'candy'])->assertRedirect();
+        $this->assertSame(['noir'], Setting::first()->hidden_themes);
+        $this->post('/admin/themes/restore')->assertRedirect();
+        $this->assertNull(Setting::first()->hidden_themes);
+        $this->post('/admin/themes/activate', ['theme' => 'candy'])->assertSessionHasNoErrors();
     }
 
     public function test_store_can_be_disabled(): void
