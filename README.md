@@ -1,6 +1,6 @@
 # agusp.id CMS
 
-CMS blog + toko produk digital berbasis **Laravel 12** dan **Tailwind CSS 4**.
+CMS blog + toko produk digital berbasis **Laravel 13** dan **Tailwind CSS 4**.
 
 ## Fitur
 
