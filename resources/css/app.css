@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+    --color-brand-50: #eef2ff;
+    --color-brand-100: #e0e7ff;
+    --color-brand-500: #6366f1;
+    --color-brand-600: #4f46e5;
+    --color-brand-700: #4338ca;
+    --color-ink: #0f172a;
+    --color-accent: #d946ef;
+}
+
+@layer base {
+    html { scroll-behavior: smooth; }
+    body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200; }
+    ::selection { @apply bg-brand-500/25; }
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition;
+}
+@utility btn-primary {
+    @apply btn bg-brand-600 text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700;
+}
+
+@layer components {
+    .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+    .card { @apply overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition duration-300 dark:border-slate-800 dark:bg-slate-900; }
+    .card-hover { @apply hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5 dark:hover:shadow-black/30; }
+    .pill { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide; }
+    .input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Gaya isi artikel */
+    .prose-blog { @apply text-[1.075rem] leading-8 text-slate-700 dark:text-slate-300; }
+    .prose-blog > * + * { @apply mt-6; }
+    .prose-blog h2 { @apply mt-12 scroll-mt-24 font-serif text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white; }
+    .prose-blog h3 { @apply mt-10 text-xl font-bold text-slate-900 dark:text-white; }
+    .prose-blog a { @apply font-medium text-brand-600 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500 dark:text-brand-500; }
+    .prose-blog strong { @apply font-semibold text-slate-900 dark:text-white; }
+    .prose-blog ul { @apply list-disc space-y-2 pl-6 marker:text-brand-500; }
+    .prose-blog ol { @apply list-decimal space-y-2 pl-6 marker:font-semibold marker:text-brand-500; }
+    .prose-blog blockquote { @apply rounded-r-xl border-l-4 border-brand-500 bg-brand-50 px-6 py-4 font-serif text-lg italic text-slate-700 dark:bg-brand-500/10 dark:text-slate-200; }
+    .prose-blog code { @apply rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-pink-600 dark:bg-slate-800 dark:text-pink-400; }
+    .prose-blog pre { @apply overflow-x-auto rounded-2xl bg-slate-900 p-5 text-sm leading-6 text-slate-100 shadow-inner; }
+    .prose-blog pre code { @apply bg-transparent p-0 text-inherit; }
+    .prose-blog img { @apply rounded-2xl shadow-lg; }
+    .prose-blog table { @apply w-full border-collapse text-sm; }
+    .prose-blog th, .prose-blog td { @apply border border-slate-200 px-3 py-2 text-left dark:border-slate-700; }
+    .prose-blog th { @apply bg-slate-100 font-semibold dark:bg-slate-800; }
+    .prose-blog hr { @apply my-10 border-slate-200 dark:border-slate-800; }
+}

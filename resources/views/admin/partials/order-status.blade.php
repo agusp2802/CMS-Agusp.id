@@ -1,0 +1,2 @@
+@php($cls = ['pending' => 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', 'awaiting_review' => 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400', 'paid' => 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400', 'cancelled' => 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400'][$status] ?? '')
+<span class="pill whitespace-nowrap {{ $cls }}">{{ \App\Models\Order::STATUSES[$status] ?? $status }}</span>

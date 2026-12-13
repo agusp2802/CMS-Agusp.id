@@ -1,0 +1,132 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/**
+ * Jalankan dengan database MySQL (perubahan otomatis di-rollback):
+ * APP_URL=http://localhost DB_CONNECTION=mysql DB_DATABASE=agusp_db php artisan test
+ */
+class StoreAndThemeTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private function makeProduct(array $attrs = []): Product
+    {
+        $this->actingAs(User::first());
+        $this->post('/admin/products', $attrs + [
+            'name' => 'Template Uji', 'type' => 'template', 'price' => 150000, 'sale_price' => 99000,
+            'status' => 'published', 'features' => "Fitur A\nFitur B",
+            'product_file' => UploadedFile::fake()->create('template.zip', 50, 'application/zip'),
+            'cover_image' => UploadedFile::fake()->image('cover.png'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        auth()->logout();
+
+        return Product::where('name', $attrs['name'] ?? 'Template Uji')->latest('id')->firstOrFail();
+    }
+
+    public function test_paid_purchase_flow(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        Setting::query()->first()->update(['payment_instructions' => 'BCA 123 a.n. Uji']);
+        $product = $this->makeProduct();
+
+        $this->assertSame(99000, $product->final_price);
+        $this->assertSame(['Fitur A', 'Fitur B'], $product->features);
+        Storage::disk('local')->assertExists($product->file_path);
+
+        $this->get('/produk')->assertOk()->assertSee('Template Uji');
+        $this->get('/')->assertOk()->assertSee('Produk Digital');
+        $this->get('/produk/'.$product->slug)->assertOk()->assertSee('Rp99.000');
+
+        $res = $this->post('/produk/'.$product->slug.'/beli', ['buyer_name' => 'Pembeli', 'buyer_email' => 'b@example.test']);
+        $order = Order::where('buyer_email', 'b@example.test')->firstOrFail();
+        $res->assertRedirect(route('order.show', ['code' => $order->code, 't' => $order->download_token]));
+        $this->assertSame(99000, $order->amount);
+
+        // Tanpa token tidak bisa dibuka; belum lunas tidak bisa unduh
+        $this->get('/pesanan/'.$order->code)->assertNotFound();
+        $this->get('/pesanan/'.$order->code.'?t='.$order->download_token)->assertOk()->assertSee('BCA 123');
+        $this->get('/unduh/'.$order->download_token)->assertForbidden();
+
+        $this->post('/pesanan/'.$order->code.'/bukti?t='.$order->download_token, ['payment_proof' => UploadedFile::fake()->image('bukti.jpg')])->assertRedirect();
+        $this->assertSame('awaiting_review', $order->fresh()->status);
+
+        $this->actingAs(User::first());
+        $this->get('/admin/orders')->assertOk()->assertSee($order->code);
+        $this->get('/admin/orders/'.$order->id)->assertOk();
+        $this->get('/admin/orders/'.$order->id.'/proof')->assertOk();
+        $this->patch('/admin/orders/'.$order->id, ['status' => 'paid'])->assertRedirect();
+        $this->assertTrue($order->fresh()->is_paid);
+        $this->assertSame(1, $product->fresh()->sales_count);
+        auth()->logout();
+
+        $this->get('/unduh/'.$order->download_token)->assertOk()->assertDownload('template.zip');
+        $this->assertSame(1, $order->fresh()->download_count);
+    }
+
+    public function test_free_product_is_instant(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $product = $this->makeProduct(['name' => 'Ebook Gratis Uji', 'type' => 'ebook', 'price' => 0, 'sale_price' => null]);
+        $this->post('/produk/'.$product->slug.'/beli', ['buyer_name' => 'A', 'buyer_email' => 'free@example.test'])->assertRedirect();
+        $order = Order::where('buyer_email', 'free@example.test')->firstOrFail();
+        $this->assertTrue($order->is_paid);
+        $this->get('/unduh/'.$order->download_token)->assertOk();
+    }
+
+    public function test_draft_product_hidden_and_admin_pages(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $product = $this->makeProduct(['name' => 'Draf Uji', 'status' => 'draft']);
+        $this->get('/produk/'.$product->slug)->assertNotFound();
+
+        $this->actingAs(User::first());
+        foreach (['/admin', '/admin/products', '/admin/products/create', '/admin/products/'.$product->slug.'/edit', '/admin/orders', '/admin/themes', '/admin/settings'] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_theme_switch_and_customize(): void
+    {
+        $this->actingAs(User::first());
+        foreach (array_keys(config('themes.themes')) as $key) {
+            $this->post('/admin/themes/activate', ['theme' => $key])->assertRedirect();
+            $this->get('/')->assertOk()->assertSee('data-theme="'.$key.'"', false);
+            $this->get('/artikel')->assertOk();
+        }
+
+        $this->put('/admin/themes', [
+            'primary' => '#123456', 'accent' => '#abcdef', 'font_body' => 'inter', 'font_heading' => 'lora',
+            'radius' => 'sharp', 'layout' => 'minimal', 'mode' => 'dark',
+            'sections' => ['latest', 'featured'], 'order' => 'latest,featured,products',
+            'announcement' => 'Promo uji coba', 'announcement_url' => '/produk',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->get('/')->assertOk()->assertSee('--brand:#123456', false)->assertSee('Promo uji coba')->assertSee('family=inter', false)
+            ->assertDontSee('Jelajah topik');
+        $opts = Setting::first()->theme_options;
+        $this->assertSame(['latest', 'featured'], $opts['sections']);
+
+        $this->post('/admin/themes/reset')->assertRedirect();
+        $this->assertNull(Setting::first()->theme_options);
+    }
+
+    public function test_store_can_be_disabled(): void
+    {
+        Setting::query()->first()->update(['store_enabled' => false]);
+        $this->get('/produk')->assertNotFound();
+        $this->get('/')->assertOk()->assertDontSee(route('store.index').'"', false);
+    }
+}

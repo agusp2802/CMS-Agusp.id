@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Menu;
+use App\Models\MenuItem;
+use App\Models\Setting;
+use App\Support\Audit;
+use Illuminate\Http\Request;
+
+class SettingController extends Controller
+{
+    public function edit()
+    {
+        return view('admin.settings', [
+            'setting' => Setting::current(),
+            'menus' => Menu::with(['items'])->orderBy('id')->get(),
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->validate([
+            'site_name' => ['required', 'string', 'max:255'],
+            'site_tagline' => ['nullable', 'string', 'max:150'],
+            'site_description' => ['nullable', 'string', 'max:255'],
+            'search_placeholder' => ['nullable', 'string', 'max:255'],
+            'seo_home_title' => ['nullable', 'string', 'max:255'],
+            'seo_home_description' => ['nullable', 'string', 'max:255'],
+            'footer_about' => ['nullable', 'string', 'max:1000'],
+            'footer_copyright' => ['nullable', 'string', 'max:255'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'contact_address' => ['nullable', 'string', 'max:255'],
+            'social_instagram' => ['nullable', 'url', 'max:255'],
+            'social_x' => ['nullable', 'url', 'max:255'],
+            'social_github' => ['nullable', 'url', 'max:255'],
+            'social_linkedin' => ['nullable', 'url', 'max:255'],
+            'payment_instructions' => ['nullable', 'string', 'max:3000'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+        ]);
+        $data['seo_indexing_enabled'] = $request->boolean('seo_indexing_enabled');
+        $data['store_enabled'] = $request->boolean('store_enabled');
+
+        $setting = Setting::query()->first() ?? new Setting;
+        $setting->fill($data)->save();
+        Audit::log('settings', 'update', 'Memperbarui pengaturan situs');
+
+        return back()->with('success', 'Pengaturan disimpan.');
+    }
+
+    public function storeMenuItem(Request $request, Menu $menu)
+    {
+        $data = $request->validate([
+            'label' => ['required', 'string', 'max:100'],
+            'url' => ['required', 'string', 'max:255'],
+        ]);
+        $menu->items()->create($data + ['target' => '_self', 'order' => (int) $menu->items()->max('order') + 1]);
+
+        return back()->with('success', 'Item menu ditambahkan.')->withFragment('menu');
+    }
+
+    public function updateMenuItem(Request $request, MenuItem $item)
+    {
+        $data = $request->validate([
+            'label' => ['required', 'string', 'max:100'],
+            'url' => ['required', 'string', 'max:255'],
+            'order' => ['required', 'integer', 'min:0', 'max:999'],
+        ]);
+        $item->update($data);
+
+        return back()->with('success', 'Item menu diperbarui.')->withFragment('menu');
+    }
+
+    public function destroyMenuItem(MenuItem $item)
+    {
+        $item->delete();
+
+        return back()->with('success', 'Item menu dihapus.')->withFragment('menu');
+    }
+}
