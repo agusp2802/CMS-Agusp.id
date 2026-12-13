@@ -16,7 +16,27 @@ class Theme
         'categories' => 'Jelajah kategori',
         'latest' => 'Artikel terbaru',
         'newsletter' => 'Ajakan kontak / CTA',
+        'hero' => 'Hero bisnis + kartu statistik',
+        'trust' => 'Strip pembaca & topik',
+        'about' => 'Tentang kami',
+        'services' => 'Topik unggulan (kartu)',
+        'stats' => 'Band angka (gelap)',
     ];
+
+    /** Bagian yang dirancang khusus untuk tata letak Bisnis. */
+    public const BUSINESS_SECTIONS = ['hero', 'trust', 'about', 'services', 'stats'];
+
+    /** Isi teks yang bisa diubah per situs dan tetap dipertahankan saat ganti tema. */
+    public const CONTENT_KEYS = ['hero_badge', 'hero_title', 'hero_text', 'hero_image', 'about_title', 'about_text'];
+
+    public static function defaultSections(string $layout): array
+    {
+        return match ($layout) {
+            'business' => ['hero', 'trust', 'about', 'services', 'products', 'stats', 'latest'],
+            'store' => ['products', 'featured', 'categories', 'latest', 'newsletter'],
+            default => ['featured', 'products', 'categories', 'latest', 'newsletter'],
+        };
+    }
 
     public array $options;
 
@@ -27,12 +47,11 @@ class Theme
         $defaults = ($base ?? config('themes.themes.prism')) + [
             'announcement' => null,
             'announcement_url' => null,
-            'sections' => array_keys(self::SECTIONS),
             'show_popular' => true,
         ];
         $this->options = array_merge($defaults, array_filter($overrides, fn ($v) => $v !== null && $v !== ''));
-        if (! array_key_exists('sections', $overrides) && $this->options['layout'] === 'store') {
-            $this->options['sections'] = ['products', 'featured', 'categories', 'latest', 'newsletter'];
+        if (! array_key_exists('sections', $overrides)) {
+            $this->options['sections'] = self::defaultSections((string) $this->options['layout']);
         }
     }
 
@@ -105,6 +124,18 @@ class Theme
         return route('theme.css', ['key' => $this->key, 'v' => substr(md5($custom.($hasPackageCss ? filemtime(ThemeRepository::dir($this->key).'/style.css') : '')), 0, 10)]);
     }
 
+    /** Angka ringkas ala Indonesia: 36538 → "36,5 rb". */
+    public static function compact(int|float $n): string
+    {
+        foreach ([1_000_000_000 => 'M', 1_000_000 => 'jt', 1_000 => 'rb'] as $size => $unit) {
+            if ($n >= $size) {
+                return rtrim(rtrim(number_format($n / $size, 1, ',', '.'), '0'), ',').' '.$unit;
+            }
+        }
+
+        return number_format($n, 0, ',', '.');
+    }
+
     public function cssVariables(): string
     {
         $p = $this->get('primary', '#6366f1');
@@ -116,7 +147,11 @@ class Theme
             'pill' => ['0.75rem', '1rem', '1.5rem', '9999px'],
         ][$this->get('radius', 'rounded')] ?? ['0.5rem', '0.75rem', '1rem', '9999px'];
 
-        return ":root{--brand:{$p};--accent:{$a};"
+        $ink = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $this->get('ink')) ? $this->get('ink') : '#0f172a';
+        $surface = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $this->get('surface')) ? $this->get('surface') : null;
+
+        return ($surface ? "html:not(.dark) body{background-color:{$surface}}" : '')
+            .":root{--brand:{$p};--accent:{$a};--ink:{$ink};"
             ."--color-brand-50:color-mix(in oklab,{$p} 8%,white);"
             ."--color-brand-100:color-mix(in oklab,{$p} 16%,white);"
             ."--color-brand-500:{$p};"

@@ -29,6 +29,13 @@ class BlogController extends Controller
             'latest' => $articles->slice(3),
             'popular' => Article::published()->with('category')->orderByDesc('views')->take(5)->get(),
             'categories' => Category::withCount(['articles' => fn ($q) => $q->published()])->orderBy('name')->get(),
+            'stats' => $theme->get('layout') === 'business' ? [
+                'articles' => Article::published()->count(),
+                'views' => (int) Article::published()->sum('views'),
+                'categories' => Category::count(),
+                'products' => Product::published()->count(),
+                'comments' => \App\Models\Comment::where('is_approved', true)->count(),
+            ] : [],
             'ad' => Ad::where('is_active', true)->where('placement', 'home_after_content')
                 ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
                 ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))

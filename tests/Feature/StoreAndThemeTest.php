@@ -123,6 +123,36 @@ class StoreAndThemeTest extends TestCase
         $this->assertNull(Setting::first()->theme_options);
     }
 
+    public function test_business_layout_theme(): void
+    {
+        $this->actingAs(User::first());
+        $this->post('/admin/themes/activate', ['theme' => 'mentari'])->assertRedirect();
+        $this->get('/')->assertOk()
+            ->assertSee('--ink:#2c2a5a', false)->assertSee('background-color:#fff7ef', false)
+            ->assertSee('Total dibaca')->assertSee('Topik unggulan')->assertSee('Belajar dan berkembang')
+            ->assertSee('family=nunito', false);
+
+        $this->put('/admin/themes', [
+            'primary' => '#f97316', 'accent' => '#fbbf24', 'ink' => '#1e1b4b', 'font_body' => 'nunito', 'font_heading' => 'nunito',
+            'radius' => 'pill', 'layout' => 'business', 'mode' => 'light',
+            'sections' => ['hero', 'about'], 'order' => 'hero,about',
+            'hero_title' => 'Judul hero uji', 'about_title' => 'Tentang uji',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertSee('Judul hero uji')->assertSee('Tentang uji')->assertSee('--ink:#1e1b4b', false)
+            ->assertDontSee('Topik unggulan');
+
+        $this->put('/admin/themes', ['primary' => '#f97316', 'accent' => '#fbbf24', 'font_body' => 'nunito', 'font_heading' => 'nunito',
+            'radius' => 'pill', 'layout' => 'business', 'mode' => 'light', 'hero_image' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('hero_image');
+
+        // Kembali ke tema klasik: konten tetap, susunan bagian bisnis dibuang.
+        $this->post('/admin/themes/activate', ['theme' => 'prism'])->assertRedirect();
+        $opts = Setting::first()->theme_options;
+        $this->assertSame('Judul hero uji', $opts['hero_title']);
+        $this->assertArrayNotHasKey('sections', $opts);
+        $this->get('/')->assertOk()->assertDontSee('Total dibaca');
+    }
+
     public function test_store_can_be_disabled(): void
     {
         Setting::query()->first()->update(['store_enabled' => false]);

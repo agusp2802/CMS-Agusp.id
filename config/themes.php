@@ -20,6 +20,7 @@ return [
         'ibm-plex-sans' => ['label' => 'IBM Plex Sans', 'family' => "'IBM Plex Sans'", 'weights' => '400,500,600,700'],
         'jetbrains-mono' => ['label' => 'JetBrains Mono', 'family' => "'JetBrains Mono'", 'weights' => '400,500,700'],
         'merriweather' => ['label' => 'Merriweather (serif)', 'family' => "'Merriweather'", 'weights' => '400,700'],
+        'nunito' => ['label' => 'Nunito', 'family' => "'Nunito'", 'weights' => '400,600,700,800,900'],
         'dm-serif-display' => ['label' => 'DM Serif Display (serif)', 'family' => "'DM Serif Display'", 'weights' => '400'],
     ],
 
@@ -27,9 +28,17 @@ return [
         'magazine' => ['label' => 'Majalah', 'description' => 'Artikel unggulan besar di atas, lalu produk dan artikel terbaru dengan sidebar.'],
         'store' => ['label' => 'Toko', 'description' => 'Produk digital tampil paling depan, artikel di bawahnya.'],
         'minimal' => ['label' => 'Minimal', 'description' => 'Daftar artikel ringkas bergaya jurnal, fokus pada tulisan.'],
+        'business' => ['label' => 'Bisnis', 'description' => 'Hero besar dengan statistik, profil singkat, topik unggulan, dan band angka — gaya landing page.'],
     ],
 
     'themes' => [
+        'mentari' => [
+            'name' => 'Mentari',
+            'description' => 'Landing page hangat: krem lembut, oranye–amber, band indigo, dan kartu statistik melayang.',
+            'primary' => '#f97316', 'accent' => '#fbbf24', 'ink' => '#2c2a5a', 'surface' => '#fff7ef',
+            'font_body' => 'nunito', 'font_heading' => 'nunito',
+            'radius' => 'pill', 'layout' => 'business', 'mode' => 'light',
+        ],
         'prism' => [
             'name' => 'Prism',
             'description' => 'Modern dan cerah dengan gradasi indigo–fuchsia.',

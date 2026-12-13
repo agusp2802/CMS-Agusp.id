@@ -33,7 +33,13 @@ class ThemeController extends Controller
         $name = $themes[$data['theme']]['name'];
         $setting = $this->setting();
         // Ganti tema = mulai dari gaya bawaan tema itu, tapi pertahankan konten (pengumuman & susunan bagian).
-        $keep = collect((array) $setting->theme_options)->only(['announcement', 'announcement_url', 'sections', 'show_popular'])->all();
+        $keep = collect((array) $setting->theme_options)->only(['announcement', 'announcement_url', 'sections', 'show_popular', ...Theme::CONTENT_KEYS])->all();
+        // Susunan bagian hanya dibawa bila jenis tata letaknya sama (Bisnis ↔ Bisnis, klasik ↔ klasik).
+        $toBusiness = ($themes[$data['theme']]['layout'] ?? null) === 'business';
+        $fromBusiness = (bool) array_intersect((array) ($keep['sections'] ?? []), Theme::BUSINESS_SECTIONS);
+        if ($toBusiness !== $fromBusiness) {
+            unset($keep['sections']);
+        }
         $setting->forceFill(['active_template' => $data['theme'], 'theme_options' => $keep])->save();
         Audit::log('themes', 'activate', 'Mengaktifkan tema '.$name);
 
@@ -55,7 +61,15 @@ class ThemeController extends Controller
             'sections.*' => [Rule::in(array_keys(Theme::SECTIONS))],
             'announcement' => ['nullable', 'string', 'max:160'],
             'announcement_url' => ['nullable', 'string', 'max:255'],
-        ]);
+            'ink' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'surface' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'hero_badge' => ['nullable', 'string', 'max:60'],
+            'hero_title' => ['nullable', 'string', 'max:120'],
+            'hero_text' => ['nullable', 'string', 'max:300'],
+            'hero_image' => ['nullable', 'string', 'max:255', 'regex:#^(https://|/(?!/))[^\s"\'<>]+$#'],
+            'about_title' => ['nullable', 'string', 'max:120'],
+            'about_text' => ['nullable', 'string', 'max:600'],
+        ], ['hero_image.regex' => 'Gambar hero harus URL https:// atau path yang diawali /.']);
         $data['sections'] = array_values($request->input('order') ? collect(explode(',', $request->input('order')))
             ->filter(fn ($s) => in_array($s, $data['sections'] ?? [], true))->all() : ($data['sections'] ?? []));
         $data['show_popular'] = $request->boolean('show_popular');

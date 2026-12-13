@@ -91,6 +91,8 @@
                 <div class="grid grid-cols-2 gap-3">
                     <label class="text-sm font-medium">Warna utama<div class="mt-1.5 flex items-center gap-2"><input type="color" name="primary" value="{{ $o['primary'] }}" class="h-10 w-14 cursor-pointer rounded-lg border border-slate-200"><code class="text-xs">{{ $o['primary'] }}</code></div></label>
                     <label class="text-sm font-medium">Warna aksen<div class="mt-1.5 flex items-center gap-2"><input type="color" name="accent" value="{{ $o['accent'] }}" class="h-10 w-14 cursor-pointer rounded-lg border border-slate-200"><code class="text-xs">{{ $o['accent'] }}</code></div></label>
+                    <label class="text-sm font-medium">Warna gelap <span class="text-xs font-normal text-slate-500">(judul & band)</span><div class="mt-1.5 flex items-center gap-2"><input type="color" name="ink" value="{{ $o['ink'] ?? '#0f172a' }}" class="h-10 w-14 cursor-pointer rounded-lg border border-slate-200"><code class="text-xs">{{ $o['ink'] ?? '#0f172a' }}</code></div></label>
+                    <label class="text-sm font-medium">Latar halaman <span class="text-xs font-normal text-slate-500">(mode terang)</span><input name="surface" value="{{ $o['surface'] ?? '' }}" placeholder="#f8fafc (kosong = bawaan)" pattern="#[0-9A-Fa-f]{6}" class="input mt-1.5"></label>
                     <label class="text-sm font-medium">Font judul<select name="font_heading" class="input mt-1.5">@foreach($fontOptions as $k => $f)<option value="{{ $k }}" @selected($o['font_heading'] === $k)>{{ $f['label'] }}</option>@endforeach</select></label>
                     <label class="text-sm font-medium">Font isi<select name="font_body" class="input mt-1.5">@foreach($fontOptions as $k => $f)<option value="{{ $k }}" @selected($o['font_body'] === $k)>{{ $f['label'] }}</option>@endforeach</select></label>
                     <label class="text-sm font-medium">Sudut<select name="radius" class="input mt-1.5">@foreach(['sharp' => 'Tajam', 'soft' => 'Halus', 'rounded' => 'Membulat', 'pill' => 'Sangat bulat'] as $k => $l)<option value="{{ $k }}" @selected($o['radius'] === $k)>{{ $l }}</option>@endforeach</select></label>
@@ -130,6 +132,19 @@
                 <summary class="cursor-pointer font-bold">CSS kustom <span class="text-xs font-normal text-slate-500">(lanjutan)</span></summary>
                 <p class="mt-3 text-xs text-slate-500">Dimuat paling akhir, jadi bisa menimpa gaya apa pun. Variabel tersedia: <code>--brand</code>, <code>--accent</code>, <code>--font-sans</code>, <code>--font-serif</code>. CSS ini ikut terekspor dan direset saat ganti tema.</p>
                 <textarea name="custom_css" rows="8" spellcheck="false" class="input mt-3 font-mono text-xs" placeholder=".card { border-width: 2px; }">{{ $o['custom_css'] ?? '' }}</textarea>
+            </details>
+
+            <details class="card p-5" @if(($o['layout'] ?? '') === 'business') open @endif>
+                <summary class="cursor-pointer font-bold">Konten tata letak Bisnis <span class="text-xs font-normal text-slate-500">(hero & tentang)</span></summary>
+                <p class="mt-3 text-xs text-slate-500">Kosongkan untuk memakai data situs (tagline, deskripsi, teks footer). Angka statistik selalu diambil otomatis dari artikel, kategori, dan produk.</p>
+                <div class="mt-3 space-y-3">
+                    <input name="hero_badge" value="{{ $o['hero_badge'] ?? '' }}" maxlength="60" placeholder="Label kecil, mis. Blog & produk digital" class="input">
+                    <input name="hero_title" value="{{ $o['hero_title'] ?? '' }}" maxlength="120" placeholder="Judul hero (bawaan: tagline situs)" class="input">
+                    <textarea name="hero_text" rows="2" maxlength="300" placeholder="Paragraf hero (bawaan: deskripsi situs)" class="input">{{ $o['hero_text'] ?? '' }}</textarea>
+                    <input name="hero_image" value="{{ $o['hero_image'] ?? '' }}" maxlength="255" placeholder="Foto hero: https://… atau /storage/… (opsional)" class="input">
+                    <input name="about_title" value="{{ $o['about_title'] ?? '' }}" maxlength="120" placeholder="Judul bagian Tentang" class="input">
+                    <textarea name="about_text" rows="3" maxlength="600" placeholder="Teks bagian Tentang (bawaan: teks footer)" class="input">{{ $o['about_text'] ?? '' }}</textarea>
+                </div>
             </details>
 
             <div class="card space-y-3 p-5">
