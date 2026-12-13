@@ -20,13 +20,15 @@ class BlogController extends Controller
     public function home()
     {
         $theme = \App\Support\Theme::current();
-        $articles = $this->baseQuery()->take($theme->get('layout') === 'minimal' ? 9 : 13)->get();
+        // Artikel 1-3 hanya "dipakai" bila seksi Unggulan tampil; kalau tidak, Artikel Terbaru mulai dari yang paling baru.
+        $skip = $theme->has('featured') ? 3 : 0;
+        $articles = $this->baseQuery()->take(($theme->get('layout') === 'minimal' ? 6 : 10) + $skip)->get();
 
         return view('home.index', [
             'products' => Product::published()->orderByDesc('is_featured')->orderBy('sort_order')->latest()->take(4)->get(),
             'featured' => $articles->first(),
             'highlights' => $articles->slice(1, 2),
-            'latest' => $articles->slice(3),
+            'latest' => $articles->slice($skip)->values(),
             'popular' => Article::published()->with('category')->orderByDesc('views')->take(5)->get(),
             'categories' => Category::withCount(['articles' => fn ($q) => $q->published()])->orderBy('name')->get(),
             'stats' => $theme->get('layout') === 'business' ? [
