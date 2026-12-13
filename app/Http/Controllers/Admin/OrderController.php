@@ -61,6 +61,9 @@ class OrderController extends Controller
     {
         abort_unless($order->payment_proof && Storage::disk('local')->exists($order->payment_proof), 404);
 
-        return Storage::disk('local')->response($order->payment_proof);
+        return Storage::disk('local')->response($order->payment_proof, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+        ]);
     }
 }

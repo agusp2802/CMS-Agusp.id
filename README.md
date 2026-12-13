@@ -40,3 +40,11 @@ Tes memakai database MySQL dan otomatis di-rollback:
 ```bash
 APP_URL=http://localhost DB_CONNECTION=mysql DB_DATABASE=agusp_db php artisan test
 ```
+
+## Keamanan saat online (produksi)
+
+- Arahkan document root web server ke folder `public/`. File `.htaccess` di root proyek hanyalah pengaman cadangan yang mengalihkan semua permintaan ke `public/`, agar `.env`, `.git`, backup database, dan log tidak bisa diunduh.
+- Di `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true` (wajib HTTPS), dan kata sandi database yang kuat (bukan `root`).
+- Simpan backup database (`storage/backups`) di luar server web, dan jangan pernah commit file `.sql` atau `.env`.
+- Isi artikel, halaman, dan deskripsi produk dibersihkan otomatis saat ditampilkan (`App\Support\Html`): skrip, event handler, dan embed selain YouTube/Vimeo dibuang. Kode iklan sengaja tidak difilter, jadi hanya tempel kode dari jaringan iklan tepercaya.
+- Jalankan `composer audit` dan `npm audit` secara berkala.

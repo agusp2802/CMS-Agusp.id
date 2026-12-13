@@ -32,7 +32,7 @@
             @endif
 
             @if($product->description)
-                <div class="prose-blog mt-10 max-w-none">{!! $product->description !!}</div>
+                <div class="prose-blog mt-10 max-w-none">{!! \App\Support\Html::clean($product->description) !!}</div>
             @endif
         </div>
 

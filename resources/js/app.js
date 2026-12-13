@@ -1,4 +1,3 @@
-import './bootstrap';
 
 // Toggle mode gelap
 document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {

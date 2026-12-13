@@ -1,0 +1,17 @@
+# Pengaman bila folder proyek (bukan public/) ikut terlayani web server,
+# mis. MAMP htdocs atau shared hosting. Semua permintaan dialihkan ke public/,
+# sehingga .env, .git, storage (backup & log), vendor, dll. tidak bisa diunduh.
+# Idealnya document root langsung diarahkan ke folder public/.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^\.|\.(sql|gz|bak|log|lock|json|env|md|xml|yml|sh)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

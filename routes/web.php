@@ -11,7 +11,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:6,1');
 
-    Route::middleware('admin')->group(function () {
+    // auth.session: sesi lain otomatis keluar saat kata sandi diganti.
+    Route::middleware(['admin', 'auth.session'])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('profil', [Admin\AuthController::class, 'editProfile'])->name('profile');

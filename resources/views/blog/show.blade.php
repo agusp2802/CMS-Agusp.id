@@ -36,7 +36,7 @@
         </div>
 
         <div class="container-x mt-12 grid max-w-5xl gap-10 lg:grid-cols-[1fr_200px]">
-            <div class="prose-blog mx-auto w-full max-w-2xl">{!! $article->body !!}</div>
+            <div class="prose-blog mx-auto w-full max-w-2xl">{!! \App\Support\Html::clean($article->body) !!}</div>
 
             <aside class="hidden lg:block">
                 <div class="sticky top-24 space-y-3">

@@ -62,7 +62,7 @@ class ThemeController extends Controller
             'sections' => ['nullable', 'array'],
             'sections.*' => [Rule::in(array_keys(Theme::SECTIONS))],
             'announcement' => ['nullable', 'string', 'max:160'],
-            'announcement_url' => ['nullable', 'string', 'max:255'],
+            'announcement_url' => ['nullable', 'string', 'max:255', 'regex:#^(https?://|/(?!/))[^\s"\'<>]*$#'],
             'ink' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'surface' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'hero_badge' => ['nullable', 'string', 'max:60'],

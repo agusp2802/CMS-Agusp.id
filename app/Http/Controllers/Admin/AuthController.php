@@ -7,6 +7,7 @@ use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -53,9 +54,10 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
-            'current_password' => ['nullable', 'required_with:password', 'current_password'],
+            // Ganti email atau sandi wajib memasukkan sandi saat ini (cegah pengambilalihan akun dari sesi yang tertinggal).
+            'current_password' => [Rule::requiredIf(fn () => $request->filled('password') || $request->input('email') !== $user->email), 'nullable', 'current_password'],
             'password' => ['nullable', 'confirmed', Password::min(8)],
-        ]);
+        ], ['current_password.required' => 'Masukkan kata sandi saat ini untuk mengganti email atau kata sandi.']);
 
         $user->name = $data['name'];
         $user->email = $data['email'];

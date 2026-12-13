@@ -19,6 +19,13 @@ class ThemeUploadTest extends TestCase
 {
     use DatabaseTransactions;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Mulai dari galeri lengkap, apa pun tema yang disembunyikan di situs asli (di-rollback setelah tes).
+        \App\Models\Setting::query()->update(['hidden_themes' => null]);
+    }
+
     private array $zips = [];
 
     protected function tearDown(): void
