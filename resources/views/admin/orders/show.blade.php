@@ -16,7 +16,12 @@
                 <div><dt class="text-slate-500">WhatsApp</dt><dd>@if($order->buyer_phone)<a href="https://wa.me/{{ preg_replace('/\D/', '', preg_replace('/^0/', '62', $order->buyer_phone)) }}" target="_blank" class="text-brand-600">{{ $order->buyer_phone }}</a>@else — @endif</dd></div>
                 <div><dt class="text-slate-500">Dibayar</dt><dd>{{ $order->paid_at?->translatedFormat('d F Y, H:i') ?? '—' }}</dd></div>
                 <div><dt class="text-slate-500">Jumlah unduhan</dt><dd>{{ $order->download_count }}×</dd></div>
-                <div><dt class="text-slate-500">Metode</dt><dd>{{ $order->payment_method === 'free' ? 'Gratis' : 'Transfer manual' }}</dd></div>
+                <div><dt class="text-slate-500">Metode</dt><dd>{{ $order->method_label }}</dd></div>
+                @if($order->customer)<div><dt class="text-slate-500">Akun pelanggan</dt><dd><a href="{{ route('admin.customers.show', $order->customer) }}" class="text-brand-600">{{ $order->customer->name }}</a></dd></div>@endif
+                @if($order->gateway_ref)
+                    <div><dt class="text-slate-500">Ref. Midtrans</dt><dd class="font-mono text-xs">{{ $order->gateway_ref }}</dd></div>
+                    <div><dt class="text-slate-500">Status Midtrans</dt><dd>{{ $order->gateway_status ?: '-' }}@if($order->gateway_payload['payment_type'] ?? null) · {{ str_replace('_', ' ', $order->gateway_payload['payment_type']) }}@endif</dd></div>
+                @endif
             </dl>
         </div>
 

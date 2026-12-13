@@ -10,6 +10,8 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next)
     {
+        // Halaman admin selalu memakai guard "web" (akun pembeli punya guard "customer" sendiri).
+        Auth::shouldUse('web');
         $user = $request->user();
 
         if (! $user) {

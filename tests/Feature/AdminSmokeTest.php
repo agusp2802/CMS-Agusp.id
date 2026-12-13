@@ -73,7 +73,7 @@ class AdminSmokeTest extends TestCase
         $this->assertTrue($c->fresh()->is_approved);
         $this->post("/admin/comments/{$c->id}/reply", ['body' => 'balasan'])->assertRedirect();
 
-        $this->put('/admin/settings', ['site_name' => 'agusp.id', 'site_tagline' => 'Tagline uji'])->assertRedirect();
+        $this->put('/admin/settings', ['site_name' => 'agusp.id', 'site_tagline' => 'Tagline uji', 'manual_transfer_enabled' => 1])->assertRedirect();
         $this->get('/')->assertSee('Tagline uji');
 
         $this->post('/admin/categories', ['name' => 'Kategori Uji', 'color' => '#123456'])->assertRedirect();

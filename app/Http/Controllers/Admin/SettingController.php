@@ -39,13 +39,34 @@ class SettingController extends Controller
             'social_linkedin' => ['nullable', 'url', 'max:255'],
             'payment_instructions' => ['nullable', 'string', 'max:3000'],
             'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'midtrans_merchant_id' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
+            'midtrans_client_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
+            'midtrans_server_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
         $data['seo_indexing_enabled'] = $request->boolean('seo_indexing_enabled');
         $data['store_enabled'] = $request->boolean('store_enabled');
+        $data['manual_transfer_enabled'] = $request->boolean('manual_transfer_enabled');
+        $data['midtrans_enabled'] = $request->boolean('midtrans_enabled');
+        $data['midtrans_production'] = $request->boolean('midtrans_production');
 
         $setting = Setting::query()->first() ?? new Setting;
+        // Server key tidak pernah dikirim balik ke form: kosong = pertahankan yang lama.
+        if (blank($data['midtrans_server_key'] ?? null)) {
+            unset($data['midtrans_server_key']);
+        }
+        if ($request->boolean('midtrans_clear_server_key')) {
+            $data['midtrans_server_key'] = null;
+        }
+        $hasServerKey = array_key_exists('midtrans_server_key', $data) ? filled($data['midtrans_server_key']) : filled($setting->getRawOriginal('midtrans_server_key'));
+        if ($data['midtrans_enabled'] && (! $hasServerKey || blank($data['midtrans_client_key']))) {
+            return back()->withInput()->withErrors(['midtrans_server_key' => 'Isi Server Key dan Client Key Midtrans sebelum mengaktifkannya.'])->withFragment('toko');
+        }
+        if (! $data['manual_transfer_enabled'] && ! $data['midtrans_enabled']) {
+            return back()->withInput()->withErrors(['manual_transfer_enabled' => 'Aktifkan minimal satu metode pembayaran.'])->withFragment('toko');
+        }
+
         $setting->fill($data)->save();
-        Audit::log('settings', 'update', 'Memperbarui pengaturan situs');
+        Audit::log('settings', 'update', 'Memperbarui pengaturan situs'.(array_key_exists('midtrans_server_key', $data) ? ' (termasuk Server Key Midtrans)' : ''));
 
         return back()->with('success', 'Pengaturan disimpan.');
     }

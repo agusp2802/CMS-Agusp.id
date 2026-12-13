@@ -8,10 +8,16 @@ class Setting extends Model
 {
     protected $guarded = ['id'];
 
+    protected $hidden = ['midtrans_server_key'];
+
     protected $casts = [
         'theme_options' => 'array',
         'hidden_themes' => 'array',
         'store_enabled' => 'boolean',
+        'manual_transfer_enabled' => 'boolean',
+        'midtrans_enabled' => 'boolean',
+        'midtrans_production' => 'boolean',
+        'midtrans_server_key' => 'encrypted',
         'seo_indexing_enabled' => 'boolean',
     ];
 

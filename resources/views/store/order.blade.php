@@ -14,7 +14,7 @@
             @elseif($order->status === 'awaiting_review') Pembayaran sedang diverifikasi
             @else Selesaikan pembayaran @endif
         </h1>
-        <p class="mt-2 text-sm text-slate-500">Simpan halaman ini (bookmark). Tautan ini pribadi dan menjadi akses kamu ke produk.</p>
+        <p class="mt-2 text-sm text-slate-500">Pesanan ini juga tersimpan di <a href="{{ route('customer.account') }}" class="text-brand-600 hover:underline">Akun saya</a>. Tautan halaman ini bersifat pribadi.</p>
 
         @if(session('status'))<div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">{{ session('status') }}</div>@endif
         @if($errors->any())<div class="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
@@ -39,6 +39,17 @@
                     <a href="{{ route('order.download', $order->download_token) }}" class="btn-primary px-8 py-3 text-base">⬇ {{ $p->file_path ? 'Unduh '.($p->file_name ?: 'file') : 'Buka akses produk' }}</a>
                     <p class="mt-3 text-xs text-slate-500">Tautan ini bisa dipakai kembali kapan saja.</p>
                 </div>
+            @elseif($order->payment_method === 'midtrans' && $order->status !== 'cancelled')
+                <div class="space-y-4 p-5 text-center">
+                    <h2 class="font-bold">Bayar online lewat Midtrans</h2>
+                    <p class="text-sm text-slate-500">Pilih VA bank, QRIS, GoPay/ShopeePay, atau kartu. Status pesanan berubah jadi lunas otomatis setelah pembayaran berhasil.</p>
+                    @if($order->gateway_status && $order->gateway_status !== 'pending')<p class="text-xs text-slate-400">Status Midtrans: {{ $order->gateway_status }}</p>@endif
+                    <form method="POST" action="{{ route('order.pay', ['code' => $order->code, 't' => $order->download_token]) }}">
+                        @csrf <input type="hidden" name="payment_method" value="midtrans">
+                        <button class="btn-primary px-8 py-3 text-base">{{ $order->gateway_url ? 'Lanjutkan pembayaran' : 'Bayar sekarang' }}</button>
+                    </form>
+                    <a href="{{ request()->fullUrl() }}" class="inline-block text-xs text-brand-600 hover:underline">Sudah bayar? Muat ulang status</a>
+                </div>
             @elseif($order->status !== 'cancelled')
                 <div class="space-y-4 p-5">
                     <h2 class="font-bold">Cara bayar</h2>
@@ -58,5 +69,17 @@
                 </div>
             @endif
         </div>
+
+        @php($others = collect($methods)->except($order->status === 'cancelled' ? [] : [$order->payment_method]))
+        @if(! $order->is_paid && $order->amount > 0 && $order->status !== 'awaiting_review' && $others->isNotEmpty())
+            <form method="POST" action="{{ route('order.pay', ['code' => $order->code, 't' => $order->download_token]) }}" class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
+                @csrf
+                <span class="text-slate-500">{{ $order->status === 'cancelled' ? 'Ingin membayar lagi?' : 'Ganti metode:' }}</span>
+                @foreach($others as $key => $label)
+                    <button name="payment_method" value="{{ $key }}" class="btn border border-slate-200 py-2 dark:border-slate-700">{{ $key === 'midtrans' ? 'Bayar online (Midtrans)' : 'Transfer manual' }}</button>
+                @endforeach
+            </form>
+        @endif
+        @auth('customer')<p class="mt-6 text-center text-sm"><a href="{{ route('customer.account') }}" class="text-brand-600 hover:underline">← Semua pesanan di Akun saya</a></p>@endauth
     </section>
 @endsection

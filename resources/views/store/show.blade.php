@@ -55,17 +55,42 @@
                     @endif
                 </div>
 
-                <form method="POST" action="{{ route('store.checkout', $product) }}" class="space-y-3 border-t border-slate-200 pt-5 dark:border-slate-800">
-                    @csrf
-                    <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
-                    <input name="buyer_name" value="{{ old('buyer_name') }}" placeholder="Nama lengkap" class="input" required>
-                    @error('buyer_name')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                    <input type="email" name="buyer_email" value="{{ old('buyer_email') }}" placeholder="Email (untuk akses produk)" class="input" required>
-                    @error('buyer_email')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
-                    <input name="buyer_phone" value="{{ old('buyer_phone') }}" placeholder="No. WhatsApp (opsional)" class="input">
-                    <button class="btn-primary w-full py-3 text-base">{{ $product->is_free ? 'Dapatkan gratis' : 'Beli sekarang' }}</button>
-                    <p class="text-center text-xs text-slate-500">{{ $product->is_free ? 'Tautan unduhan langsung muncul setelah ini.' : 'Kamu akan mendapat instruksi pembayaran dan tautan unduhan pribadi.' }}</p>
-                </form>
+                @php($buyer = auth('customer')->user())
+                @php($methods = \App\Http\Controllers\StoreController::methods())
+                @if(! $buyer)
+                    <div class="space-y-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                        <a href="{{ route('customer.login', ['kembali' => '/'.request()->path().'#beli']) }}" class="btn-primary w-full py-3 text-base">Masuk untuk {{ $product->is_free ? 'mengambil' : 'membeli' }}</a>
+                        <a href="{{ route('customer.register', ['kembali' => '/'.request()->path().'#beli']) }}" class="btn w-full border border-slate-200 dark:border-slate-700">Belum punya akun? Daftar</a>
+                        <p class="text-center text-xs text-slate-500">Pembelian tersimpan di akunmu, jadi produk bisa diunduh ulang kapan saja.</p>
+                    </div>
+                @elseif(! $product->is_free && ! $methods)
+                    <p class="border-t border-slate-200 pt-5 text-sm text-slate-500 dark:border-slate-800">Pembayaran belum dibuka. Silakan hubungi penjual.</p>
+                @else
+                    <form method="POST" action="{{ route('store.checkout', $product) }}" class="space-y-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                        @csrf
+                        <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
+                        <div class="rounded-xl bg-slate-50 px-4 py-3 text-sm dark:bg-slate-800/60">
+                            <p class="text-xs text-slate-500">Dibeli sebagai</p>
+                            <p class="font-semibold text-slate-900 dark:text-white">{{ $buyer->name }} <span class="font-normal text-slate-500">· {{ $buyer->email }}</span></p>
+                        </div>
+                        @unless($product->is_free)
+                            <input name="buyer_phone" value="{{ old('buyer_phone', $buyer->phone) }}" placeholder="No. WhatsApp (opsional)" class="input">
+                            @error('buyer_phone')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
+                            <fieldset class="space-y-2">
+                                <legend class="mb-2 text-sm font-semibold">Metode pembayaran</legend>
+                                @foreach($methods as $key => $label)
+                                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:border-slate-700 dark:has-[:checked]:bg-brand-500/10">
+                                        <input type="radio" name="payment_method" value="{{ $key }}" @checked(old('payment_method', array_key_first($methods)) === $key)>
+                                        <span><span class="block font-semibold">{{ $key === 'midtrans' ? 'Bayar online otomatis' : 'Transfer manual' }}</span><span class="text-xs text-slate-500">{{ $key === 'midtrans' ? 'VA bank, QRIS, GoPay/ShopeePay, kartu. Lunas otomatis.' : 'Transfer lalu unggah bukti, dicek admin.' }}</span></span>
+                                    </label>
+                                @endforeach
+                                @error('payment_method')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
+                            </fieldset>
+                        @endunless
+                        <button class="btn-primary w-full py-3 text-base">{{ $product->is_free ? 'Dapatkan gratis' : 'Beli sekarang' }}</button>
+                        <p class="text-center text-xs text-slate-500">{{ $product->is_free ? 'Tautan unduhan langsung muncul setelah ini.' : 'Setelah lunas, produk muncul di “Akun saya”.' }}</p>
+                    </form>
+                @endif
 
                 @if($product->demo_url)
                     <a href="{{ $product->demo_url }}" target="_blank" rel="noopener" class="btn w-full border border-slate-200 dark:border-slate-700">Lihat demo ↗</a>

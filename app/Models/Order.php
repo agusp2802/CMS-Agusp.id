@@ -16,7 +16,13 @@ class Order extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['paid_at' => 'datetime'];
+    protected $casts = ['paid_at' => 'datetime', 'gateway_payload' => 'array'];
+
+    public const METHODS = [
+        'manual_transfer' => 'Transfer manual',
+        'midtrans' => 'Midtrans (VA, QRIS, e-wallet, kartu)',
+        'free' => 'Gratis',
+    ];
 
     protected static function booted(): void
     {
@@ -29,6 +35,16 @@ class Order extends Model
     public function product()
     {
         return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function getMethodLabelAttribute(): string
+    {
+        return self::METHODS[$this->payment_method] ?? $this->payment_method;
     }
 
     public function getIsPaidAttribute(): bool

@@ -20,6 +20,7 @@
         ['admin.articles.index', 'Artikel', 'M4 5h16M4 10h16M4 15h10M4 20h7', 'admin.articles.*'],
         ['admin.products.index', 'Produk', 'M20 7 12 3 4 7v10l8 4 8-4zM4 7l8 4 8-4M12 11v10', 'admin.products.*'],
         ['admin.orders.index', 'Pesanan', 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0', 'admin.orders.*'],
+        ['admin.customers.index', 'Pelanggan', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'admin.customers.*'],
         ['admin.pages.index', 'Halaman', 'M7 3h7l5 5v13H7zM14 3v5h5', 'admin.pages.*'],
         ['admin.categories.index', 'Kategori', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'admin.categories.*'],
         ['admin.tags.index', 'Tag', 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', 'admin.tags.*'],

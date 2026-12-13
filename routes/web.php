@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\ThemeAssetController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +32,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('comments/{comment}', [Admin\CommentController::class, 'destroy'])->name('comments.destroy');
 
         Route::resource('products', Admin\ProductController::class)->except('show');
+        Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+        Route::patch('customers/{customer}/toggle', [Admin\CustomerController::class, 'toggle'])->name('customers.toggle');
         Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
@@ -62,7 +67,22 @@ Route::get('/tag/{tag}', [BlogController::class, 'tag'])->name('tag.show');
 Route::get('/cari', [BlogController::class, 'search'])->name('search');
 Route::get('/produk', [StoreController::class, 'index'])->name('store.index');
 Route::get('/produk/{product}', [StoreController::class, 'show'])->name('store.show');
-Route::post('/produk/{product}/beli', [StoreController::class, 'checkout'])->middleware('throttle:10,1')->name('store.checkout');
+Route::post('/produk/{product}/beli', [StoreController::class, 'checkout'])->middleware(['auth:customer', 'throttle:10,1'])->name('store.checkout');
+Route::post('/pesanan/{code}/bayar', [StoreController::class, 'pay'])->middleware('throttle:10,1')->name('order.pay');
+Route::post('/midtrans/notifikasi', [MidtransController::class, 'notify'])->middleware('throttle:60,1')->name('midtrans.notify');
+
+// Akun pembeli
+Route::middleware('guest:customer')->group(function () {
+    Route::get('/masuk', [CustomerController::class, 'showLogin'])->name('customer.login');
+    Route::post('/masuk', [CustomerController::class, 'login'])->middleware('throttle:6,1');
+    Route::get('/daftar', [CustomerController::class, 'showRegister'])->name('customer.register');
+    Route::post('/daftar', [CustomerController::class, 'register'])->middleware('throttle:5,1');
+});
+Route::middleware('auth:customer')->group(function () {
+    Route::get('/akun', [CustomerController::class, 'account'])->name('customer.account');
+    Route::put('/akun', [CustomerController::class, 'updateProfile'])->name('customer.profile');
+    Route::post('/keluar', [CustomerController::class, 'logout'])->name('customer.logout');
+});
 Route::get('/pesanan/{code}', [StoreController::class, 'order'])->name('order.show');
 Route::post('/pesanan/{code}/bukti', [StoreController::class, 'uploadProof'])->middleware('throttle:10,1')->name('order.proof');
 Route::get('/unduh/{token}', [StoreController::class, 'download'])->name('order.download');

@@ -64,6 +64,13 @@
                     <input name="q" value="{{ $query ?? '' }}" placeholder="Cari {{ strtolower($site->search_placeholder ?: 'artikel') }}…" class="w-52 rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-9 pr-3 text-sm outline-none transition focus:w-64 focus:border-brand-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900">
                     <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </form>
+                @if($site->store_enabled ?? true)
+                    @php($buyer = auth('customer')->user())
+                    <a href="{{ $buyer ? route('customer.account') : route('customer.login') }}" class="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white" title="{{ $buyer ? 'Akun saya' : 'Masuk / daftar' }}">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+                        <span class="hidden lg:inline">{{ $buyer ? \Illuminate\Support\Str::before($buyer->name, ' ') : 'Masuk' }}</span>
+                    </a>
+                @endif
                 @if($theme->get('layout') === 'business' && ($site->store_enabled ?? true))
                     <a href="{{ route('store.index') }}" class="hidden whitespace-nowrap rounded-full bg-gradient-to-r from-brand-500 to-accent px-5 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/30 transition hover:-translate-y-0.5 xl:inline-flex">Mulai belanja</a>
                 @endif
@@ -83,6 +90,9 @@
                     @php($item = (object) $item)
                     <a href="{{ $item->url }}" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">{{ $item->label }}</a>
                 @endforeach
+                @if($site->store_enabled ?? true)
+                    <a href="{{ auth('customer')->check() ? route('customer.account') : route('customer.login') }}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800">{{ auth('customer')->check() ? 'Akun saya' : 'Masuk / Daftar' }}</a>
+                @endif
             </div>
         </div>
     </header>

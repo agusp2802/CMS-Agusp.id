@@ -23,7 +23,7 @@ class StoreAndThemeTest extends TestCase
     {
         parent::setUp();
         // Mulai dari galeri lengkap, apa pun tema yang disembunyikan di situs asli (di-rollback setelah tes).
-        \App\Models\Setting::query()->update(['hidden_themes' => null]);
+        \App\Models\Setting::query()->update(['hidden_themes' => null, 'manual_transfer_enabled' => true, 'midtrans_enabled' => false]);
     }
 
     private function makeProduct(array $attrs = []): Product
@@ -55,20 +55,34 @@ class StoreAndThemeTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Produk Digital');
         $this->get('/produk/'.$product->slug)->assertOk()->assertSee('Rp99.000');
 
-        $res = $this->post('/produk/'.$product->slug.'/beli', ['buyer_name' => 'Pembeli', 'buyer_email' => 'b@example.test']);
+        // Tamu harus masuk dulu sebelum membeli.
+        $this->get('/produk/'.$product->slug)->assertSee('Masuk untuk membeli');
+        $this->post('/produk/'.$product->slug.'/beli', ['payment_method' => 'manual_transfer'])->assertRedirect(route('customer.login'));
+
+        $buyer = \App\Models\Customer::create(['name' => 'Pembeli Uji', 'email' => 'b@example.test', 'password' => 'rahasia123']);
+        $this->actingAs($buyer, 'customer');
+        $this->get('/produk/'.$product->slug)->assertSee('Dibeli sebagai')->assertSee('Transfer manual');
+        $res = $this->post('/produk/'.$product->slug.'/beli', ['payment_method' => 'manual_transfer']);
         $order = Order::where('buyer_email', 'b@example.test')->firstOrFail();
         $res->assertRedirect(route('order.show', ['code' => $order->code, 't' => $order->download_token]));
         $this->assertSame(99000, $order->amount);
+        $this->assertSame($buyer->id, $order->customer_id);
+        $this->get('/pesanan/'.$order->code)->assertOk(); // pemilik akun boleh tanpa token
+        $this->get('/akun')->assertOk()->assertSee($order->code);
+        $this->post('/produk/'.$product->slug.'/beli', ['payment_method' => 'midtrans'])->assertSessionHasErrors('payment_method'); // Midtrans nonaktif
 
-        // Tanpa token tidak bisa dibuka; belum lunas tidak bisa unduh
+        // Orang lain tanpa token tidak bisa membuka; belum lunas tidak bisa unduh
+        $other = \App\Models\Customer::create(['name' => 'Lain', 'email' => 'lain@example.test', 'password' => 'rahasia123']);
+        $this->actingAs($other, 'customer');
         $this->get('/pesanan/'.$order->code)->assertNotFound();
+        $this->actingAs($buyer, 'customer');
         $this->get('/pesanan/'.$order->code.'?t='.$order->download_token)->assertOk()->assertSee('BCA 123');
         $this->get('/unduh/'.$order->download_token)->assertForbidden();
 
         $this->post('/pesanan/'.$order->code.'/bukti?t='.$order->download_token, ['payment_proof' => UploadedFile::fake()->image('bukti.jpg')])->assertRedirect();
         $this->assertSame('awaiting_review', $order->fresh()->status);
 
-        $this->actingAs(User::first());
+        $this->actingAs(User::first(), 'web');
         $this->get('/admin/orders')->assertOk()->assertSee($order->code);
         $this->get('/admin/orders/'.$order->id)->assertOk();
         $this->get('/admin/orders/'.$order->id.'/proof')->assertOk();
@@ -86,7 +100,8 @@ class StoreAndThemeTest extends TestCase
         Storage::fake('public');
         Storage::fake('local');
         $product = $this->makeProduct(['name' => 'Ebook Gratis Uji', 'type' => 'ebook', 'price' => 0, 'sale_price' => null]);
-        $this->post('/produk/'.$product->slug.'/beli', ['buyer_name' => 'A', 'buyer_email' => 'free@example.test'])->assertRedirect();
+        $this->actingAs(\App\Models\Customer::create(['name' => 'A', 'email' => 'free@example.test', 'password' => 'rahasia123']), 'customer');
+        $this->post('/produk/'.$product->slug.'/beli')->assertRedirect();
         $order = Order::where('buyer_email', 'free@example.test')->firstOrFail();
         $this->assertTrue($order->is_paid);
         $this->get('/unduh/'.$order->download_token)->assertOk();
@@ -100,7 +115,7 @@ class StoreAndThemeTest extends TestCase
         $this->get('/produk/'.$product->slug)->assertNotFound();
 
         $this->actingAs(User::first());
-        foreach (['/admin', '/admin/products', '/admin/products/create', '/admin/products/'.$product->slug.'/edit', '/admin/orders', '/admin/themes', '/admin/settings'] as $url) {
+        foreach (['/admin', '/admin/customers', '/admin/products', '/admin/products/create', '/admin/products/'.$product->slug.'/edit', '/admin/orders', '/admin/themes', '/admin/settings'] as $url) {
             $this->get($url)->assertOk();
         }
     }

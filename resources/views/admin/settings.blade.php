@@ -44,6 +44,37 @@
             <label class="block text-sm font-medium">Nomor WhatsApp penjual<input name="whatsapp_number" value="{{ $f('whatsapp_number') }}" placeholder="6281234567890" class="input mt-1.5"></label>
             <p class="self-end text-xs text-slate-500">Pakai format internasional tanpa “+”, mis. 6281234567890. Dipakai untuk tombol konfirmasi pembayaran.</p>
         </div>
+
+        <h4 class="mt-8 border-t border-slate-100 pt-6 font-bold dark:border-slate-800">Metode pembayaran</h4>
+        @error('manual_transfer_enabled')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+        <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="manual_transfer_enabled" value="1" @checked(old('manual_transfer_enabled', $setting->manual_transfer_enabled ?? true))> Transfer manual + unggah bukti (diverifikasi admin)</label>
+
+        <div class="mt-4 rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="midtrans_enabled" value="1" @checked(old('midtrans_enabled', $setting->midtrans_enabled))> Midtrans Snap (VA bank, QRIS, GoPay/ShopeePay, kartu kredit)</label>
+                <span class="pill {{ $setting->midtrans_enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $setting->midtrans_enabled ? ($setting->midtrans_production ? 'Aktif · Produksi' : 'Aktif · Sandbox') : 'Nonaktif' }}</span>
+            </div>
+            @error('midtrans_server_key')<p class="mt-2 text-sm text-rose-600">{{ $message }}</p>@enderror
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+                <label class="block text-sm font-medium">Mode
+                    <select name="midtrans_production" class="input mt-1.5">
+                        <option value="0" @selected(! old('midtrans_production', $setting->midtrans_production))>Sandbox (uji coba, uang tidak sungguhan)</option>
+                        <option value="1" @selected(old('midtrans_production', $setting->midtrans_production))>Produksi (transaksi sungguhan)</option>
+                    </select>
+                </label>
+                <label class="block text-sm font-medium">Merchant ID <span class="font-normal text-slate-400">(opsional)</span><input name="midtrans_merchant_id" value="{{ old('midtrans_merchant_id', $setting->midtrans_merchant_id) }}" placeholder="G123456789" class="input mt-1.5" autocomplete="off"></label>
+                <label class="block text-sm font-medium">Client Key<input name="midtrans_client_key" value="{{ old('midtrans_client_key', $setting->midtrans_client_key) }}" placeholder="SB-Mid-client-…" class="input mt-1.5 font-mono text-xs" autocomplete="off"></label>
+                <label class="block text-sm font-medium">Server Key
+                    <input type="password" name="midtrans_server_key" value="" placeholder="{{ filled($setting->getRawOriginal('midtrans_server_key')) ? '•••••••• tersimpan (kosongkan untuk tetap memakai)' : 'SB-Mid-server-…' }}" class="input mt-1.5 font-mono text-xs" autocomplete="new-password">
+                    @if(filled($setting->getRawOriginal('midtrans_server_key')))<span class="mt-1.5 flex items-center gap-2 text-xs font-normal text-slate-500"><input type="checkbox" name="midtrans_clear_server_key" value="1"> Hapus server key tersimpan</span>@endif
+                </label>
+            </div>
+            <div class="mt-4 rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">
+                Ambil kunci di dashboard Midtrans → <b>Settings → Access Keys</b> (sandbox & produksi punya kunci berbeda). Server key disimpan terenkripsi dan tidak pernah ditampilkan lagi.<br>
+                Lalu di <b>Settings → Payment → Notification URL</b> isi: <code class="select-all rounded bg-white px-1.5 py-0.5 dark:bg-slate-900">{{ route('midtrans.notify') }}</code><br>
+                Alamat itu harus bisa diakses dari internet (HTTPS). Selama di localhost, status pesanan tetap diperbarui otomatis saat pembeli kembali ke halaman pesanan.
+            </div>
+        </div>
     </div>
     <button class="btn-primary">Simpan pengaturan</button>
 </form>

@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::setLocale('id');
 
-        View::composer(['layouts.app', 'blog.*', 'store.*', 'home.*'], function ($view) {
+        View::composer(['layouts.app', 'blog.*', 'store.*', 'home.*', 'customer.*'], function ($view) {
             $attrs = request()->attributes;
             $shared = $attrs->get('view_shared') ?? (Schema::hasTable('settings') ? [
                 'site' => $site = Setting::current(),
