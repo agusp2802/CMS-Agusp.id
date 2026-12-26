@@ -1,4 +1,5 @@
-@extends('layouts.app', ['title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: $product->tagline])
+@extends('layouts.app', ['title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->tagline ?: \App\Support\Seo::excerpt($product->description)), 'ogImage' => $product->cover_url ? url($product->cover_url) : null])
+@push('meta'){!! \App\Support\Seo::product($product) !!}@endpush
 
 @section('content')
     <div class="container-x pt-8">

@@ -89,5 +89,7 @@ Route::get('/unduh/{token}', [StoreController::class, 'download'])->name('order.
 Route::get('/tema/{key}/style.css', [ThemeAssetController::class, 'css'])->where('key', '[a-z0-9-]+')->name('theme.css');
 Route::get('/tema/{key}/file/{path?}', [ThemeAssetController::class, 'asset'])->where(['key' => '[a-z0-9-]+', 'path' => '.*'])->name('theme.asset');
 Route::get('/sitemap.xml', [BlogController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [BlogController::class, 'robots'])->name('robots');
+Route::get('/feed', [BlogController::class, 'feed'])->name('feed');
 Route::get('/{slug}', [BlogController::class, 'page'])
     ->where('slug', '[a-z0-9\-]+')->name('page.show');

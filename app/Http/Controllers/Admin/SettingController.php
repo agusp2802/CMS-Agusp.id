@@ -28,6 +28,7 @@ class SettingController extends Controller
             'search_placeholder' => ['nullable', 'string', 'max:255'],
             'seo_home_title' => ['nullable', 'string', 'max:255'],
             'seo_home_description' => ['nullable', 'string', 'max:255'],
+            'seo_google_site_verification' => ['nullable', 'string', 'max:255'],
             'footer_about' => ['nullable', 'string', 'max:1000'],
             'footer_copyright' => ['nullable', 'string', 'max:255'],
             'contact_email' => ['nullable', 'email', 'max:255'],
@@ -43,6 +44,7 @@ class SettingController extends Controller
             'midtrans_client_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
             'midtrans_server_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
+        $data['seo_google_site_verification'] = \App\Support\Seo::verificationCode($data['seo_google_site_verification'] ?? null);
         $data['seo_indexing_enabled'] = $request->boolean('seo_indexing_enabled');
         $data['store_enabled'] = $request->boolean('store_enabled');
         $data['manual_transfer_enabled'] = $request->boolean('manual_transfer_enabled');

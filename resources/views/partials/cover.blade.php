@@ -2,7 +2,7 @@
 @php($accent = $article->category?->accent ?? '#4f46e5')
 <div class="relative overflow-hidden {{ $class ?? 'aspect-[16/10]' }}" style="background: linear-gradient(135deg, {{ $accent }} 0%, {{ $accent }}cc 45%, #0f172a 130%)">
     @if($article->image_url)
-        <img src="{{ $article->image_url }}" alt="{{ $article->title }}" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105">
+        <img src="{{ $article->image_url }}" alt="{{ $article->title }}" {!! ($big ?? false) ? 'fetchpriority="high"' : 'loading="lazy"' !!} class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105">
     @else
         <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 20%, #fff 0 1px, transparent 2px); background-size: 22px 22px"></div>
         <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl"></div>

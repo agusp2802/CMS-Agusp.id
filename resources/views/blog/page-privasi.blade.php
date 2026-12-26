@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Kebijakan Privasi'])
+@extends('layouts.app', ['title' => 'Kebijakan Privasi', 'description' => 'Kebijakan privasi '.$site->site_name.': data apa saja yang dikumpulkan dari pembaca, untuk apa dipakai, dan cara menghubungi kami.'])
 
 @section('content')
     <section class="container-x max-w-3xl pt-14 sm:pt-20">

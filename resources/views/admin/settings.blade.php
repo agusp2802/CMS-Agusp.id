@@ -18,6 +18,7 @@
         <div class="mt-4 grid gap-4 md:grid-cols-2">
             <label class="block text-sm font-medium">Judul SEO<input name="seo_home_title" value="{{ $f('seo_home_title') }}" class="input mt-1.5"></label>
             <label class="block text-sm font-medium">Deskripsi SEO<input name="seo_home_description" value="{{ $f('seo_home_description') }}" class="input mt-1.5"></label>
+            <label class="block text-sm font-medium md:col-span-2">Kode verifikasi Google Search Console<input name="seo_google_site_verification" value="{{ $f('seo_google_site_verification') }}" placeholder="Tempel kode atau seluruh tag meta google-site-verification" class="input mt-1.5"></label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="seo_indexing_enabled" value="1" @checked($f('seo_indexing_enabled'))> Izinkan mesin pencari mengindeks situs</label>
         </div>
     </div>

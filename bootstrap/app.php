@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
-        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
+        $middleware->web(prepend: [\App\Http\Middleware\CanonicalUrl::class], append: [\App\Http\Middleware\SecurityHeaders::class]);
         $middleware->redirectGuestsTo(fn ($request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('customer.login'));
         $middleware->redirectUsersTo(fn ($request) => $request->is('admin', 'admin/*') ? route('admin.dashboard') : route('customer.account'));
         // Webhook Midtrans datang dari server Midtrans, tanpa token CSRF (diverifikasi via signature).

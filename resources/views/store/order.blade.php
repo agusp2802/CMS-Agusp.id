@@ -1,6 +1,5 @@
-@extends('layouts.app', ['title' => 'Pesanan '.$order->code])
+@extends('layouts.app', ['title' => 'Pesanan '.$order->code, 'noindex' => true])
 
-@push('meta')<meta name="robots" content="noindex">@endpush
 
 @section('content')
     @php($p = $order->product)

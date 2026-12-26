@@ -4,12 +4,30 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php($siteName = $site->site_name ?: config('app.name'))
-    <title>{{ isset($title) ? $title.' · '.$siteName : ($site->seo_home_title ?: $siteName.' — '.$site->site_tagline) }}</title>
-    <meta name="description" content="{{ $description ?? ($site->seo_home_description ?: $site->site_description) }}">
+    @php($pageNo = (int) request()->query('page') > 1 ? ' – Halaman '.(int) request()->query('page') : '')
+    @php($shareTitle = isset($title) ? ($seoTitle ?? $title).$pageNo : ($site->seo_home_title ?: $siteName.' — '.$site->site_tagline))
+    @php($metaTitle = isset($title) ? \App\Support\Seo::title($shareTitle, $siteName) : $shareTitle)
+    @php($metaDescription = ($description ?? null) ?: ($site->seo_home_description ?: $site->site_description))
+    @php($canonicalUrl = ($canonical ?? null) ?: \App\Support\Seo::canonical())
+    @php($shareImage = ($ogImage ?? null) ?: \App\Support\Seo::defaultImage($site))
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="{{ ! $site->seo_indexing_enabled || ($noindex ?? false) ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    @if($site->seo_google_site_verification)<meta name="google-site-verification" content="{{ $site->seo_google_site_verification }}">@endif
+
     <meta property="og:site_name" content="{{ $siteName }}">
-    <meta property="og:title" content="{{ $title ?? $siteName }}">
-    <meta property="og:description" content="{{ $description ?? $site->site_description }}">
-    @if(! $site->seo_indexing_enabled)<meta name="robots" content="noindex">@endif
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:title" content="{{ ($ogTitle ?? null) ?: $shareTitle }}">
+    <meta property="og:description" content="{{ ($ogDescription ?? null) ?: $metaDescription }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta name="twitter:card" content="summary_large_image">
     @stack('meta')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="{{ $theme->fontsUrl() }}" rel="stylesheet">
@@ -61,7 +79,7 @@
 
             <div class="flex items-center gap-2">
                 <form action="{{ route('search') }}" class="relative hidden lg:block">
-                    <input name="q" value="{{ $query ?? '' }}" placeholder="Cari {{ strtolower($site->search_placeholder ?: 'artikel') }}…" class="w-52 rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-9 pr-3 text-sm outline-none transition focus:w-64 focus:border-brand-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900">
+                    <input name="q" aria-label="Cari artikel" value="{{ $query ?? '' }}" placeholder="Cari {{ strtolower($site->search_placeholder ?: 'artikel') }}…" class="w-52 rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-9 pr-3 text-sm outline-none transition focus:w-64 focus:border-brand-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900">
                     <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </form>
                 @if($site->store_enabled ?? true)
@@ -85,7 +103,7 @@
         </div>
         <div data-mobile-menu class="hidden border-t border-slate-200 md:hidden dark:border-slate-800">
             <div class="container-x space-y-1 py-3">
-                <form action="{{ route('search') }}" class="mb-2"><input name="q" placeholder="Cari artikel…" class="input"></form>
+                <form action="{{ route('search') }}" class="mb-2"><input name="q" aria-label="Cari artikel" placeholder="Cari artikel…" class="input"></form>
                 @foreach($navItems as $item)
                     @php($item = (object) $item)
                     <a href="{{ $item->url }}" class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">{{ $item->label }}</a>

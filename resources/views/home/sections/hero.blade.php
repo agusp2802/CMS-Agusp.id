@@ -13,9 +13,9 @@
             <span class="inline-flex items-center gap-2 rounded-full bg-brand-500/10 px-4 py-1.5 text-sm font-bold text-brand-600 dark:text-brand-100">
                 <span class="h-2 w-2 rounded-full bg-brand-500"></span>{{ $theme->get('hero_badge') ?: 'Blog & produk digital' }}
             </span>
-            <p class="mt-6 font-serif text-4xl font-black leading-[1.1] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl dark:text-white">
+            <h1 class="mt-6 font-serif text-4xl font-black leading-[1.1] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl dark:text-white">
                 {{ $theme->get('hero_title') ?: ($site->site_tagline ?: 'Tumbuh bersama '.$site->site_name) }}
-            </p>
+            </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
                 {{ $theme->get('hero_text') ?: ($site->site_description ?: 'Tulisan praktis seputar teknologi, gadget, keuangan, dan karier — plus produk digital yang siap kamu pakai.') }}
             </p>
@@ -38,7 +38,7 @@
             <div class="absolute inset-[6%] rounded-full border-[14px] border-white/25"></div>
             <div class="absolute inset-[13%] overflow-hidden rounded-full">
                 @if($heroImage)
-                    <img src="{{ $heroImage }}" alt="" class="h-full w-full object-cover">
+                    <img src="{{ $heroImage }}" alt="" fetchpriority="high" class="h-full w-full object-cover">
                 @else
                     {{-- Tanpa foto: tampilkan cuplikan artikel terbaru di dalam lingkaran. --}}
                     <div class="flex h-full w-full flex-col items-center justify-center gap-3 px-[12%] text-center">

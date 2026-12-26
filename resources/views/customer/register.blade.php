@@ -1,5 +1,4 @@
-@extends('layouts.app', ['title' => 'Daftar'])
-@push('meta')<meta name="robots" content="noindex">@endpush
+@extends('layouts.app', ['title' => 'Daftar', 'noindex' => true])
 
 @section('content')
     @component('customer._shell', ['heading' => 'Buat akun', 'sub' => 'Satu akun untuk semua pembelian. Produkmu tersimpan di “Akun saya” dan bisa diunduh kapan saja.'])

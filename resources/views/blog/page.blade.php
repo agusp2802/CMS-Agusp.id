@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => $page->meta_title ?: $page->title, 'description' => $page->meta_description])
+@extends('layouts.app', ['title' => $page->meta_title ?: $page->title, 'description' => $page->meta_description ?: \App\Support\Seo::excerpt($page->body), 'canonical' => $page->canonical_url, 'noindex' => (bool) $page->seo_noindex])
 
 @section('content')
     <section class="container-x max-w-3xl pt-14 sm:pt-20">

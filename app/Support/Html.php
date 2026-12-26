@@ -109,9 +109,32 @@ class Html
         if ($tag === 'a' && $el->getAttribute('target') === '_blank') {
             $el->setAttribute('rel', 'noopener noreferrer');
         }
+        if ($tag === 'img') {
+            self::imageHints($el);
+        }
         if ($tag === 'iframe') {
             $el->setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups');
             $el->setAttribute('loading', 'lazy');
+        }
+    }
+
+    /** Ukuran asli gambar unggahan ditulis di tag supaya teks tidak melompat saat gambar dimuat. */
+    private static function imageHints(DOMElement $el): void
+    {
+        if (! $el->hasAttribute('loading')) {
+            $el->setAttribute('loading', 'lazy');
+        }
+        if ($el->hasAttribute('width') || $el->hasAttribute('height')) {
+            return;
+        }
+        $path = (string) parse_url($el->getAttribute('src'), PHP_URL_PATH);
+        if (! preg_match('#/storage/([A-Za-z0-9_\-/]+\.(?:jpe?g|png|gif|webp))$#i', $path, $m)) {
+            return;
+        }
+        $file = storage_path('app/public/'.$m[1]);
+        if (is_file($file) && $size = @getimagesize($file)) {
+            $el->setAttribute('width', (string) $size[0]);
+            $el->setAttribute('height', (string) $size[1]);
         }
     }
 

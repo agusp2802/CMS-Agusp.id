@@ -19,6 +19,7 @@
 
     <section class="container-x mt-12">
         @if($articles->count())
+            <h2 class="sr-only">Daftar artikel</h2>
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($articles as $article)
                     @include('partials.card', ['article' => $article])

@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Produk Digital', 'description' => 'Template, source code, e-book, dan produk digital siap pakai.'])
+@extends('layouts.app', ['title' => 'Produk Digital', 'description' => 'Template, source code, e-book, dan produk digital siap pakai dari '.$site->site_name.'. Bayar aman, lalu unduh langsung dari akunmu.', 'noindex' => $products->total() === 0])
 
 @section('content')
     <section class="border-b border-slate-200 bg-gradient-to-b from-brand-50 to-transparent dark:border-slate-800 dark:from-brand-500/5">

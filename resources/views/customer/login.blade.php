@@ -1,5 +1,4 @@
-@extends('layouts.app', ['title' => 'Masuk'])
-@push('meta')<meta name="robots" content="noindex">@endpush
+@extends('layouts.app', ['title' => 'Masuk', 'noindex' => true])
 
 @section('content')
     @component('customer._shell', ['heading' => 'Masuk ke akunmu', 'sub' => 'Masuk untuk membeli produk dan mengunduh pesananmu.'])

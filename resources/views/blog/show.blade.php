@@ -1,10 +1,18 @@
-@extends('layouts.app', ['title' => $article->meta_title ?: $article->title, 'description' => $article->meta_description ?: $article->summary])
+@extends('layouts.app', [
+    'title' => $article->meta_title ?: $article->title,
+    'description' => $article->meta_description ?: $article->summary,
+    'canonical' => $article->canonical_url,
+    'noindex' => $article->seo_noindex,
+    'ogType' => 'article',
+    'ogTitle' => $article->og_title,
+    'ogDescription' => $article->og_description,
+    'ogImage' => $article->share_image_url,
+])
 
 @push('meta')
-    <meta property="og:type" content="article">
-    @if($article->image_url)<meta property="og:image" content="{{ $article->image_url }}">@endif
-    @if($article->canonical_url)<link rel="canonical" href="{{ $article->canonical_url }}">@endif
-    @if($article->seo_noindex)<meta name="robots" content="noindex">@endif
+    <meta property="article:published_time" content="{{ $article->published_at->toAtomString() }}">
+    @if($article->category)<meta property="article:section" content="{{ $article->category->name }}">@endif
+    {!! \App\Support\Seo::article($article, $site) !!}
 @endpush
 
 @section('content')

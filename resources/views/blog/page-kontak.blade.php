@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Kontak'])
+@extends('layouts.app', ['title' => 'Kontak', 'description' => 'Hubungi '.$site->site_name.' untuk pertanyaan, saran topik artikel, atau ajakan kolaborasi seputar teknologi dan produk digital.'])
 
 @section('content')
     <section class="container-x max-w-3xl pt-14 text-center sm:pt-20">

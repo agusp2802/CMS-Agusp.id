@@ -1,5 +1,4 @@
-@extends('layouts.app', ['title' => 'Akun saya'])
-@push('meta')<meta name="robots" content="noindex">@endpush
+@extends('layouts.app', ['title' => 'Akun saya', 'noindex' => true])
 
 @section('content')
     <section class="container-x max-w-5xl pt-12">

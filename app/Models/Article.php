@@ -54,16 +54,27 @@ class Article extends Model
     /** URL gambar unggulan, atau null bila file tidak ada di storage. */
     public function getImageUrlAttribute(): ?string
     {
-        if (! $this->featured_image) {
+        return $this->publicUrl($this->featured_image);
+    }
+
+    /** Gambar saat tautan dibagikan: gambar OG khusus, lalu gambar unggulan. */
+    public function getShareImageUrlAttribute(): ?string
+    {
+        $url = $this->publicUrl($this->og_image_path) ?? $this->image_url;
+
+        return $url ? url($url) : null;
+    }
+
+    private function publicUrl(?string $path): ?string
+    {
+        if (! $path) {
             return null;
         }
-        if (Str::startsWith($this->featured_image, ['http://', 'https://'])) {
-            return $this->featured_image;
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
         }
 
-        return Storage::disk('public')->exists($this->featured_image)
-            ? Storage::disk('public')->url($this->featured_image)
-            : null;
+        return Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
     }
 
     public function getReadingTimeAttribute(): int
