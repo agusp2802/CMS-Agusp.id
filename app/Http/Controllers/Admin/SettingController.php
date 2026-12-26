@@ -73,6 +73,24 @@ class SettingController extends Controller
         return back()->with('success', 'Pengaturan disimpan.');
     }
 
+    /** Buat atau cabut token API otomatisasi (n8n). Token hanya ditampilkan sekali; yang disimpan hash-nya. */
+    public function automationToken(Request $request)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $setting = Setting::query()->first() ?? new Setting;
+        $revoke = $request->boolean('cabut');
+        $token = $revoke ? null : 'agp_'.bin2hex(random_bytes(32));
+        $setting->forceFill([
+            'automation_token_hash' => $token ? hash('sha256', $token) : null,
+            'automation_token_created_at' => $token ? now() : null,
+        ])->save();
+        Audit::log('settings', 'update', $revoke ? 'Mencabut token otomatisasi' : 'Membuat token otomatisasi baru');
+
+        return redirect()->to(route('admin.settings').'#otomatisasi')
+            ->with('success', $revoke ? 'Token otomatisasi dicabut.' : 'Token baru dibuat. Salin sekarang, token tidak akan ditampilkan lagi.')
+            ->with('automation_token', $token);
+    }
+
     public function storeMenuItem(Request $request, Menu $menu)
     {
         $data = $request->validate([

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AutomationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\MidtransController;
@@ -51,6 +52,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+        Route::post('settings/token-otomatisasi', [Admin\SettingController::class, 'automationToken'])->name('settings.automation');
         Route::post('menus/{menu}/items', [Admin\SettingController::class, 'storeMenuItem'])->name('menus.items.store');
         Route::put('menu-items/{item}', [Admin\SettingController::class, 'updateMenuItem'])->name('menus.items.update');
         Route::delete('menu-items/{item}', [Admin\SettingController::class, 'destroyMenuItem'])->name('menus.items.destroy');
@@ -62,6 +64,7 @@ Route::get('/artikel', [BlogController::class, 'index'])->name('articles.index')
 Route::get('/artikel/{slug}', [BlogController::class, 'show'])->name('article.show');
 Route::post('/artikel/{slug}/komentar', [BlogController::class, 'comment'])
     ->middleware('throttle:5,1')->name('article.comment');
+Route::get('/pratinjau/{id}', [AutomationController::class, 'preview'])->whereNumber('id')->middleware('signed')->name('article.preview');
 Route::get('/kategori/{category}', [BlogController::class, 'category'])->name('category.show');
 Route::get('/tag/{tag}', [BlogController::class, 'tag'])->name('tag.show');
 Route::get('/cari', [BlogController::class, 'search'])->name('search');

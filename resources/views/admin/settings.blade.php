@@ -80,6 +80,27 @@
     <button class="btn-primary">Simpan pengaturan</button>
 </form>
 
+@if(auth()->user()->role === 'admin')
+<div id="otomatisasi" class="card mt-10 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="font-bold">Otomatisasi konten (n8n)</h3>
+        <span class="pill {{ $setting->automation_token_hash ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $setting->automation_token_hash ? 'Token aktif sejak '.$setting->automation_token_created_at?->translatedFormat('d M Y H:i') : 'Belum ada token' }}</span>
+    </div>
+    <p class="mt-2 text-sm text-slate-500">Token ini dipakai n8n untuk menyimpan draf artikel dan menerbitkannya atas perintahmu di Telegram. Token hanya berlaku untuk artikel buatan otomatisasi.</p>
+    @if(session('automation_token'))
+        <label class="mt-4 block text-sm font-medium">Token baru (salin sekarang)
+            <input readonly value="{{ session('automation_token') }}" onclick="this.select()" class="input mt-1.5 font-mono text-xs">
+        </label>
+    @endif
+    <div class="mt-4 flex flex-wrap items-center gap-4">
+        <form method="POST" action="{{ route('admin.settings.automation') }}" @if($setting->automation_token_hash) onsubmit="return confirm('Token lama langsung tidak berlaku. Lanjutkan?')" @endif>@csrf<button class="btn-primary">{{ $setting->automation_token_hash ? 'Ganti token' : 'Buat token' }}</button></form>
+        @if($setting->automation_token_hash)
+            <form method="POST" action="{{ route('admin.settings.automation') }}" onsubmit="return confirm('Cabut token? Otomatisasi akan berhenti.')">@csrf<input type="hidden" name="cabut" value="1"><button class="text-sm font-semibold text-rose-600">Cabut token</button></form>
+        @endif
+    </div>
+</div>
+@endif
+
 <div id="menu" class="mt-10 grid gap-6 lg:grid-cols-2">
     @foreach($menus as $menu)
         <div class="card p-6">

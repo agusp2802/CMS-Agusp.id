@@ -8,7 +8,7 @@ class Setting extends Model
 {
     protected $guarded = ['id'];
 
-    protected $hidden = ['midtrans_server_key'];
+    protected $hidden = ['midtrans_server_key', 'automation_token_hash'];
 
     protected $casts = [
         'theme_options' => 'array',
@@ -19,6 +19,7 @@ class Setting extends Model
         'midtrans_production' => 'boolean',
         'midtrans_server_key' => 'encrypted',
         'seo_indexing_enabled' => 'boolean',
+        'automation_token_created_at' => 'datetime',
     ];
 
     public static function current(): self

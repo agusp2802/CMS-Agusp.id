@@ -18,6 +18,10 @@
 @section('content')
     <div class="fixed inset-x-0 top-0 z-50 h-1"><div data-progress class="h-full w-0 bg-gradient-to-r from-brand-500 to-accent"></div></div>
 
+    @if($preview ?? false)
+        <p class="bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-700">Pratinjau draf. Artikel ini belum terbit.</p>
+    @endif
+
     <article>
         <header class="container-x max-w-4xl pt-12 text-center sm:pt-16">
             <nav class="flex items-center justify-center gap-2 text-xs text-slate-500">
@@ -67,6 +71,7 @@
         @endif
     </article>
 
+    @unless($preview ?? false)
     {{-- Komentar --}}
     <section id="komentar" class="container-x mt-16 max-w-2xl scroll-mt-24">
         <h2 class="font-serif text-2xl font-semibold text-slate-900 dark:text-white">Komentar <span class="text-slate-400">({{ $comments->count() + $comments->sum(fn ($c) => $c->replies->count()) }})</span></h2>
@@ -100,6 +105,7 @@
             <button class="btn-primary">Kirim komentar</button>
         </form>
     </section>
+    @endunless
 
     @if($related->count())
         <section class="container-x mt-20">
