@@ -64,7 +64,7 @@
                 <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">{{ $siteName }}</span>
             </a>
 
-            <nav class="hidden items-center gap-1 md:flex">
+            <nav class="hidden items-center md:flex">
                 @php($navItems = $headerMenu->map(fn ($i) => ['label' => $i->label, 'url' => $link($i->url), 'target' => $i->target]))
                 @if(($site->store_enabled ?? true) && ! $headerMenu->contains(fn ($i) => str_starts_with($i->url, '/produk')))
                     @php($navItems->push(['label' => 'Produk', 'url' => route('store.index'), 'target' => '_self']))
@@ -73,13 +73,13 @@
                     @php($item = (object) $item)
                     @php($active = url()->current() === rtrim($item->url, '/') || url()->current() === $item->url || ($item->url === route('store.index') && request()->routeIs('store.*')))
                     <a href="{{ $item->url }}" target="{{ $item->target }}"
-                       class="rounded-lg px-3 py-2 text-sm font-medium transition {{ $active ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white' }}">{{ $item->label }}</a>
+                       class="whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition lg:px-2.5 {{ $active ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white' }}">{{ $item->label }}</a>
                 @endforeach
             </nav>
 
             <div class="flex items-center gap-2">
                 <form action="{{ route('search') }}" class="relative hidden lg:block">
-                    <input name="q" aria-label="Cari artikel" value="{{ $query ?? '' }}" placeholder="Cari {{ strtolower($site->search_placeholder ?: 'artikel') }}…" class="w-52 rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-9 pr-3 text-sm outline-none transition focus:w-64 focus:border-brand-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900">
+                    <input name="q" aria-label="Cari artikel" value="{{ $query ?? '' }}" placeholder="Cari {{ strtolower($site->search_placeholder ?: 'artikel') }}…" class="w-40 rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-brand-500 focus:bg-white dark:border-slate-800 dark:bg-slate-900">
                     <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </form>
                 @if($site->store_enabled ?? true)
