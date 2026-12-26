@@ -6,8 +6,10 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
-    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+    # Alamat tanpa /public (mis. /agusp.id/admin) dialihkan ke /agusp.id/public/admin.
+    # File proyek (.env, .git, storage, vendor…) ikut dialihkan ke public/ sehingga tetap 404.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(?!public/)(.*)$ %1public/$1 [R=302,L,QSA]
 </IfModule>
 
 <IfModule !mod_rewrite.c>
