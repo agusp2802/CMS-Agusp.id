@@ -27,7 +27,7 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 7 * * 1,3,5"
+              "expression": "0 7 * * *"
             }
           ]
         }
@@ -729,7 +729,7 @@
     },
     {
       "parameters": {
-        "content": "## Otomatisasi konten agusp.id (langganan Claude)\nPasang dua kredensial sebelum mengaktifkan:\n1. **Telegram**: bot baru dari @BotFather, di semua node Telegram.\n2. **Bearer Auth**: token dari Admin → Pengaturan → Otomatisasi, di semua node CMS.\n\nClaude berjalan di VPS lewat penghubung agusp-ai. Masuknya dengan perintah **agusp-ai-masuk** di VPS, bukan di sini.\n\nJadwal ada di node Jadwal (bawaan Senin, Rabu, Jumat 07.00). Bidang topik dan model ada di node Pengaturan.",
+        "content": "## Otomatisasi konten agusp.id (langganan Claude)\nPasang dua kredensial sebelum mengaktifkan:\n1. **Telegram**: bot baru dari @BotFather, di semua node Telegram.\n2. **Bearer Auth**: token dari Admin → Pengaturan → Otomatisasi, di semua node CMS.\n\nClaude berjalan di VPS lewat penghubung agusp-ai. Masuknya dengan perintah **agusp-ai-masuk** di VPS, bukan di sini.\n\nJadwal ada di node Jadwal (setiap hari 07.00). Bidang topik dan model ada di node Pengaturan.",
         "width": 520,
         "height": 340
       },
