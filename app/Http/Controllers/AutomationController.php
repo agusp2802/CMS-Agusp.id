@@ -7,9 +7,11 @@ use App\Models\Category;
 use App\Models\Tag;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Cover;
 use App\Support\Html;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -50,6 +52,9 @@ class AutomationController extends Controller
             'tag.*' => ['string', 'max:50'],
             'meta_judul' => ['nullable', 'string', 'max:255'],
             'meta_deskripsi' => ['nullable', 'string', 'max:500'],
+            'sampul' => ['nullable', 'array'],
+            'sampul.besar' => ['nullable', 'string', 'max:60'],
+            'sampul.kecil' => ['nullable', 'string', 'max:150'],
             'sumber' => ['required', 'array', 'min:2', 'max:20'],
             'sumber.*.judul' => ['required', 'string', 'max:300'],
             'sumber.*.url' => ['required', 'url:http,https', 'max:1000'],
@@ -81,6 +86,7 @@ class AutomationController extends Controller
 
             return $article;
         });
+        $this->addCover($article, $data['sampul'] ?? []);
         Audit::log('articles', 'create', 'Draf otomatis: '.$article->title, $article);
 
         return response()->json($this->present($article), 201);
@@ -158,10 +164,30 @@ class AutomationController extends Controller
             'kategori' => $article->category?->name,
             'status' => $article->status,
             'jumlah_kata' => str_word_count(strip_tags((string) $article->body)),
+            'gambar' => $article->share_image_url,
             'url' => route('article.show', $article->slug),
             'pratinjau' => URL::temporarySignedRoute('article.preview', now()->addDays(30), ['id' => $article->id]),
             'sunting' => route('admin.articles.edit', $article),
         ];
+    }
+
+    /** Sampul dibuat dari teks pendek dan warna kategori. Kalau gagal, draf tetap tersimpan tanpa gambar. */
+    private function addCover(Article $article, array $text): void
+    {
+        try {
+            $path = 'articles/sampul-'.$article->id.'-'.Str::lower(Str::random(10)).'.jpg';
+            $image = Cover::make(
+                ($text['besar'] ?? '') ?: Str::limit($article->title, 40, ''),
+                ($text['kecil'] ?? '') ?: (($text['besar'] ?? '') ? $article->title : ''),
+                $article->category?->name ?? 'agusp.id',
+                $article->category?->accent ?? '#4f46e5',
+                $article->id,
+            );
+            Storage::disk('public')->put($path, $image);
+            $article->update(['featured_image' => $path]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function sourcesHtml(array $sources): string

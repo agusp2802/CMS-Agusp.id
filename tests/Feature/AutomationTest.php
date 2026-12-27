@@ -6,11 +6,18 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AutomationTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+    }
 
     private function token(): string
     {
@@ -79,5 +86,17 @@ class AutomationTest extends TestCase
         $this->withToken($this->token());
         $this->post('/api/otomasi/draf', $this->draft(['sumber' => [['judul' => 'Satu', 'url' => 'https://a.test/1']]]))
             ->assertUnprocessable()->assertJsonValidationErrors('sumber');
+    }
+
+    public function test_draft_gets_cover_image(): void
+    {
+        $this->withToken($this->token());
+        foreach ([['besar' => 'UMP 2027', 'kecil' => 'Berlaku 1 Januari 🎉'], []] as $sampul) {
+            $r = $this->post('/api/otomasi/draf', $this->draft(['sampul' => $sampul]))->assertCreated()->json();
+            $path = Article::findOrFail($r['id'])->featured_image;
+            Storage::disk('public')->assertExists($path);
+            $this->assertSame([1200, 675], array_slice(getimagesizefromstring(Storage::disk('public')->get($path)), 0, 2));
+            $this->assertStringEndsWith($path, $r['gambar']);
+        }
     }
 }

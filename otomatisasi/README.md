@@ -33,6 +33,10 @@ Log: `sudo journalctl -u agusp-ai`. Model diatur lewat `MODEL` di node *Pengatur
 
 `/buat`, `/buat topik`, `/draf`, `terbitkan 40`, `tolak 40`, tombol di bawah draf, atau balas pesan draf dengan "terbitkan".
 
+## Gambar sampul
+
+CMS membuat sampul 1200x675 untuk setiap draf (`app/Support/Cover.php`) dari teks pendek yang ditulis Claude dan warna kategori. Bot mengirim sampulnya bersama draf. Untuk memakai foto sendiri, tekan **Sunting** dan unggah gambar unggulan.
+
 ## API CMS
 
 Semua di bawah `/api/otomasi` dengan header `Authorization: Bearer <token>`: `GET konteks`, `GET draf`, `POST draf`, `POST draf/{id}/terbit`, `POST draf/{id}/tolak`. Token hanya bisa menyentuh artikel dengan `source = otomatis`.
