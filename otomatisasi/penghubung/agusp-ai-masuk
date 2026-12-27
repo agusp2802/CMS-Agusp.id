@@ -1,0 +1,21 @@
+#!/bin/bash
+# Menghubungkan langganan Claude ke penghubung. Jalankan: sudo agusp-ai-masuk
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+echo "1) Buka tautan yang muncul, masuk ke akun Claude, lalu tempel kodenya di sini."
+echo "2) Setelah itu muncul token yang diawali sk-ant-oat. Salin token itu."
+echo
+sudo -u aguspai -H env -C /var/lib/aguspai/kerja /var/lib/aguspai/.local/bin/claude setup-token
+echo
+read -rsp "Tempel token sk-ant-oat di sini (tidak akan terlihat), lalu Enter: " T; echo
+T=$(printf '%s' "$T" | tr -d '[:space:]')
+[[ "$T" == sk-ant-oat* ]] || { echo "Itu bukan token yang diawali sk-ant-oat. Tidak ada yang disimpan."; exit 1; }
+install -d -m 700 /etc/agusp-ai
+(umask 077; printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$T" > /etc/agusp-ai/token.env)
+systemctl restart agusp-ai
+echo "Tersimpan. Mencoba satu pertanyaan pendek..."
+if CLAUDE_CODE_OAUTH_TOKEN="$T" sudo --preserve-env=CLAUDE_CODE_OAUTH_TOKEN -u aguspai -H env -C /var/lib/aguspai/kerja /var/lib/aguspai/.local/bin/claude -p --model sonnet --tools "" --no-session-persistence "Balas satu kata: siap" < /dev/null; then
+  echo "Berhasil. Token berlaku satu tahun."
+else
+  echo "Belum berhasil. Ulangi sudo agusp-ai-masuk."; exit 1
+fi

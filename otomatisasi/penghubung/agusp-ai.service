@@ -1,0 +1,37 @@
+[Unit]
+Description=Penghubung n8n ke Claude Code untuk konten agusp.id
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=aguspai
+Group=aguspai
+WorkingDirectory=/var/lib/aguspai/kerja
+Environment=HOME=/var/lib/aguspai
+Environment=CLAUDE_BIN=/var/lib/aguspai/.local/bin/claude
+Environment=RUANG_KERJA=/var/lib/aguspai/kerja
+Environment=ALAMAT=172.18.0.1
+Environment=PEMANGGIL=172.18.0.
+Environment=PORT=8765
+# Berisi CLAUDE_CODE_OAUTH_TOKEN, ditulis oleh agusp-ai-masuk
+EnvironmentFile=-/etc/agusp-ai/token.env
+ExecStart=/usr/bin/node /opt/agusp-ai/server.mjs
+Restart=always
+RestartSec=15
+
+# Pembatasan: tidak bisa membaca situs, home pengguna lain, atau menjangkau jaringan dalam
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/aguspai
+InaccessiblePaths=/var/www /opt/n8n -/var/lib/docker
+MemoryMax=1200M
+CPUQuota=100%
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 127.0.0.0/8 ::1/128 fe80::/10 fc00::/7
+IPAddressAllow=172.18.0.0/16 127.0.0.53/32
+
+[Install]
+WantedBy=multi-user.target
