@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+
+    // Identitas saat mengunduh foto dari Wikimedia Commons.
+    'photo_user_agent' => env('PHOTO_USER_AGENT', 'article-photo-search/1.0'),
+
 ];

@@ -33,9 +33,14 @@ Log: `sudo journalctl -u agusp-ai`. Model diatur lewat `MODEL` di node *Pengatur
 
 `/buat`, `/buat topik`, `/draf`, `terbitkan 40`, `tolak 40`, tombol di bawah draf, atau balas pesan draf dengan "terbitkan".
 
-## Gambar sampul
+## Gambar artikel
 
-CMS membuat sampul 1200x675 untuk setiap draf (`app/Support/Cover.php`) dari teks pendek yang ditulis Claude dan warna kategori. Bot mengirim sampulnya bersama draf. Untuk memakai foto sendiri, tekan **Sunting** dan unggah gambar unggulan.
+1. Penghubung (`penghubung/foto.mjs`) mencari foto di Wikimedia Commons dengan kata kunci dari Claude. Hanya lisensi yang boleh dipakai di situs beriklan: public domain, CC0, CC BY, dan CC BY-SA.
+2. Claude melihat fotonya dan memilih yang cocok, atau menolak semuanya.
+3. CMS mengunduh foto itu (`app/Support/Photo.php`) dan menampilkan nama pembuat serta lisensinya di bawah foto.
+4. Kalau tidak ada yang cocok, CMS membuat sampul dari teks (`app/Support/Cover.php`).
+
+Untuk memakai foto sendiri, tekan **Sunting** dan unggah gambar unggulan.
 
 ## API CMS
 

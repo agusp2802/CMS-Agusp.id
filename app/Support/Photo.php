@@ -9,7 +9,7 @@ use RuntimeException;
 class Photo
 {
     /** Hanya situs foto ini yang boleh diunduh server. */
-    private const HOSTS = ['upload.wikimedia.org', 'live.staticflickr.com', 'cdn.stocksnap.io', 'images.rawpixel.com', 'img.rawpixel.com'];
+    private const HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org'];
 
     private const WIDTH = 1400;
 
@@ -23,7 +23,7 @@ class Photo
     public static function fetch(string $url): string
     {
         throw_unless(self::allowed($url), RuntimeException::class, 'Alamat foto tidak diizinkan.');
-        $response = Http::withUserAgent('article-photo-search/1.0')->withoutRedirecting()
+        $response = Http::withUserAgent(config('services.photo_user_agent'))->withoutRedirecting()
             ->connectTimeout(10)->timeout(30)->retry(2, 1500)->get($url);
         $data = $response->successful() ? $response->body() : '';
         $info = $data !== '' && strlen($data) < 25_000_000 ? @getimagesizefromstring($data) : false;
