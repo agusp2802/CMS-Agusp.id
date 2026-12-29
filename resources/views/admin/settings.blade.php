@@ -22,6 +22,21 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="seo_indexing_enabled" value="1" @checked($f('seo_indexing_enabled'))> Izinkan mesin pencari mengindeks situs</label>
         </div>
     </div>
+    <div class="card p-6" id="adsense">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold">Iklan Google AdSense</h3>
+            <span class="pill {{ $setting->adsense_client ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $setting->adsense_client ? 'Terpasang' : 'Belum diisi' }}</span>
+        </div>
+        <p class="mt-2 text-sm text-slate-500">Isi ID penerbit untuk memasang kode AdSense, <code>ads.txt</code>, dan bagian iklan di Kebijakan Privasi sekaligus. Kosongkan untuk mematikan semuanya. Iklan hanya muncul di beranda, daftar artikel, dan artikel; toko, akun, dan pencarian bebas iklan.</p>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+            @foreach(['adsense_client' => ['ID penerbit', 'pub-0000000000000000'], 'adsense_slot_article' => ['Slot iklan di tengah artikel (opsional)', 'Unit “Dalam artikel”, mis. 1234567890'], 'adsense_slot_end' => ['Slot iklan di akhir artikel (opsional)', 'Unit “Display”, mis. 1234567890']] as $k => [$l, $ph])
+                <label class="block text-sm font-medium {{ $loop->first ? 'md:col-span-2' : '' }}">{{ $l }}<input name="{{ $k }}" value="{{ $f($k) }}" placeholder="{{ $ph }}" class="input mt-1.5" autocomplete="off">
+                    @error($k)<span class="mt-1 block text-sm font-normal text-rose-600">{{ $message }}</span>@enderror
+                </label>
+            @endforeach
+        </div>
+        <p class="mt-3 text-xs text-slate-500">Slot boleh dikosongkan jika memakai Iklan otomatis yang diatur dari dashboard AdSense.</p>
+    </div>
     <div class="card p-6">
         <h3 class="font-bold">Kontak, footer & sosial media</h3>
         <div class="mt-4 grid gap-4 md:grid-cols-2">

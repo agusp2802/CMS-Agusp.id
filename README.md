@@ -7,6 +7,7 @@ CMS blog + toko produk digital berbasis **Laravel 13** dan **Tailwind CSS 4**.
 - **Blog**: artikel, kategori, tag, halaman statis, komentar dengan moderasi, pencarian, sitemap, SEO per artikel, riwayat revisi
 - **Toko produk digital**: katalog, halaman produk, checkout, pembayaran transfer manual + unggah bukti, unduhan pribadi (file disimpan privat), produk gratis
 - **Manajemen tema**: 11 tema bawaan, kustomisasi warna/font/sudut/tata letak/susunan beranda, CSS kustom, upload & ekspor paket tema (ZIP)
+- **Google AdSense**: isi ID penerbit di Admin → Pengaturan; kode iklan, `ads.txt`, dan bagian iklan di Kebijakan Privasi terpasang otomatis
 - **Panel admin** di `/admin`: dashboard, editor artikel (Quill), produk, pesanan, komentar, menu, pengaturan, log aktivitas
 
 ## Instalasi

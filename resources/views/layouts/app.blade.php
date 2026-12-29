@@ -28,6 +28,12 @@
     <meta property="og:description" content="{{ ($ogDescription ?? null) ?: $metaDescription }}">
     <meta property="og:image" content="{{ $shareImage }}">
     <meta name="twitter:card" content="summary_large_image">
+    @if($site->adsense_client)<meta name="google-adsense-account" content="{{ $site->adsense_client }}">@endif
+
+    @if(\App\Support\Adsense::allowed($site, (bool) ($noindex ?? false)))
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $site->adsense_client }}" crossorigin="anonymous"></script>
+        <style>.iklan{margin:2.5rem 0;min-height:100px;clear:both}.iklan-label{display:block;margin-bottom:.5rem;text-align:center;font-size:.6875rem;letter-spacing:.08em;color:#94a3b8}.iklan:has(ins[data-ad-status="unfilled"]){display:none}</style>
+    @endif
     @stack('meta')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="{{ $theme->fontsUrl() }}" rel="stylesheet">

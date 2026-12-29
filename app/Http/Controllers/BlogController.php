@@ -225,6 +225,15 @@ class BlogController extends Controller
             ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 
+    /** Daftar penjual iklan resmi (AdSense). Dibuat dari ID penerbit di Admin → Pengaturan. */
+    public function adsTxt()
+    {
+        $body = \App\Support\Adsense::adsTxt(Setting::current());
+        abort_unless($body !== null, 404);
+
+        return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
     public function robots()
     {
         $path = rtrim((string) parse_url(url('/'), PHP_URL_PATH), '/');

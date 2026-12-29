@@ -16,6 +16,11 @@
 @endpush
 
 @section('content')
+    @php($ads = \App\Support\Adsense::allowed($site, (bool) $article->seo_noindex))
+    @php($body = \App\Support\Html::clean($article->body))
+    @if($ads && $site->adsense_slot_article)
+        @php($body = \App\Support\Adsense::insert($body, view('partials.adsense', ['site' => $site, 'slot' => $site->adsense_slot_article, 'inArticle' => true])->render()))
+    @endif
     <div class="fixed inset-x-0 top-0 z-50 h-1"><div data-progress class="h-full w-0 bg-gradient-to-r from-brand-500 to-accent"></div></div>
 
     @if($preview ?? false)
@@ -48,7 +53,7 @@
         </div>
 
         <div class="container-x mt-12 grid max-w-5xl gap-10 lg:grid-cols-[1fr_200px]">
-            <div class="prose-blog mx-auto w-full min-w-0 max-w-2xl">{!! \App\Support\Html::clean($article->body) !!}</div>
+            <div class="prose-blog mx-auto w-full min-w-0 max-w-2xl">{!! $body !!}</div>
 
             <aside class="hidden lg:block">
                 <div class="sticky top-24 space-y-3">
@@ -59,6 +64,10 @@
                 </div>
             </aside>
         </div>
+
+        @if($ads && $site->adsense_slot_end)
+            <div class="container-x max-w-2xl">@include('partials.adsense', ['slot' => $site->adsense_slot_end])</div>
+        @endif
 
         @if($article->tags->count())
             <div class="container-x mt-12 max-w-2xl">
