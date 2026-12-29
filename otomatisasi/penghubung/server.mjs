@@ -4,6 +4,7 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { pilihFoto } from './foto.mjs';
 
 const env = process.env;
 const ALAMAT = env.ALAMAT || '127.0.0.1';
@@ -20,17 +21,18 @@ const boleh = req => {
   return PEMANGGIL === ALAMAT ? ip === PEMANGGIL : ip.startsWith(PEMANGGIL) && ip !== ALAMAT;
 };
 
-function jalankan({ system, tugas, skema, model }) {
+// tugas berupa teks, atau daftar blok (teks dan gambar) yang dikirim tanpa alat web.
+function jalankan({ system, tugas, skema, model }, menit = BATAS_MENIT) {
   return new Promise(selesai => {
-    const alat = 'WebSearch,WebFetch';
-    const arg = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--effort', 'high',
-      '--tools', alat, '--allowedTools', alat, '--permission-mode', 'dontAsk', '--max-turns', '50',
+    const blok = Array.isArray(tugas), alat = blok ? '' : 'WebSearch,WebFetch';
+    const arg = ['-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--effort', blok ? 'medium' : 'high',
+      '--tools', alat, ...(blok ? ['--input-format', 'stream-json'] : ['--allowedTools', alat]), '--permission-mode', 'dontAsk', '--max-turns', '50',
       '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence',
       '--system-prompt', system, '--json-schema', JSON.stringify(skema)];
     const anak = spawn(CLAUDE, arg, { cwd: env.RUANG_KERJA || tmpdir(), stdio: ['pipe', 'pipe', 'pipe'] });
     const panggilan = new Map(), ditemukan = new Set();
     let sisa = '', galat = '', akhir = null, habis = false;
-    const batas = setTimeout(() => { habis = true; anak.kill('SIGTERM'); setTimeout(() => anak.kill('SIGKILL'), 5000).unref(); }, BATAS_MENIT * 60000);
+    const batas = setTimeout(() => { habis = true; anak.kill('SIGTERM'); setTimeout(() => anak.kill('SIGKILL'), 5000).unref(); }, menit * 60000);
 
     const baca = baris => {
       let e; try { e = JSON.parse(baris); } catch { return; }
@@ -54,7 +56,7 @@ function jalankan({ system, tugas, skema, model }) {
     anak.on('close', () => {
       clearTimeout(batas); if (sisa) baca(sisa);
       const pakai = { biaya_setara_usd: akhir?.total_cost_usd, putaran: akhir?.num_turns, detik: Math.round((akhir?.duration_ms || 0) / 1000) };
-      if (habis) return selesai({ ok: false, alasan: `Claude belum selesai setelah ${BATAS_MENIT} menit dan dihentikan.` });
+      if (habis) return selesai({ ok: false, alasan: `Claude belum selesai setelah ${menit} menit dan dihentikan.` });
       if (!akhir) return selesai({ ok: false, alasan: 'Claude berhenti tanpa hasil. ' + galat.trim().slice(0, 400) });
       if (akhir.is_error || !akhir.structured_output) {
         const t = String(akhir.result || akhir.errors?.join(' ') || akhir.subtype || '').slice(0, 400);
@@ -62,7 +64,7 @@ function jalankan({ system, tugas, skema, model }) {
       }
       selesai({ ok: true, artikel: akhir.structured_output, ditemukan: [...ditemukan], pakai });
     });
-    anak.stdin.on('error', () => {}); anak.stdin.end(tugas);
+    anak.stdin.on('error', () => {}); anak.stdin.end(blok ? JSON.stringify({ type: 'user', message: { role: 'user', content: tugas } }) + '\n' : tugas);
   });
 }
 
@@ -80,6 +82,12 @@ const server = http.createServer((req, res) => {
     const mulai = Date.now();
     try {
       const h = await jalankan(d);
+      if (h.ok && Array.isArray(h.artikel.foto_cari)) {
+        // Foto hanya pelengkap: kalau gagal, artikel tetap dikirim.
+        const f = await pilihFoto(h.artikel, (system, tugas, skema) => jalankan({ system, tugas, skema, model: d.model }, 4)).catch(e => ({ foto: null, alasan: 'pencarian foto gagal: ' + e.message }));
+        Object.assign(h, { foto: f.foto, foto_alasan: f.alasan });
+        console.log(JSON.stringify({ foto: f.foto?.halaman || null, alasan: f.alasan, dilihat: f.jumlah }));
+      }
       console.log(JSON.stringify({ ok: h.ok, alasan: h.alasan, halaman: h.ditemukan?.length, ...h.pakai, total_detik: Math.round((Date.now() - mulai) / 1000) }));
       kirim(res, 200, h);
     } finally { sibuk = false; }

@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -97,6 +98,31 @@ class AutomationTest extends TestCase
             Storage::disk('public')->assertExists($path);
             $this->assertSame([1200, 675], array_slice(getimagesizefromstring(Storage::disk('public')->get($path)), 0, 2));
             $this->assertStringEndsWith($path, $r['gambar']);
+        }
+    }
+
+    public function test_draft_uses_real_photo_with_credit(): void
+    {
+        $im = imagecreatetruecolor(2000, 1200);
+        ob_start();
+        imagejpeg($im);
+        $jpg = ob_get_clean();
+        Http::preventStrayRequests();
+        Http::fake(['upload.wikimedia.org/ada.jpg' => Http::response($jpg), 'upload.wikimedia.org/*' => Http::response('bukan gambar')]);
+        $this->withToken($this->token());
+        $foto = ['url' => 'https://upload.wikimedia.org/ada.jpg', 'halaman' => 'https://commons.wikimedia.org/wiki/File:Ada.jpg', 'pembuat' => 'Budi <b>',
+            'lisensi' => 'CC BY 4.0', 'lisensi_url' => 'https://creativecommons.org/licenses/by/4.0', 'asal' => 'Wikimedia Commons', 'alt' => 'Puskesmas di Jakarta'];
+
+        $r = $this->post('/api/otomasi/draf', $this->draft(['foto' => $foto]))->assertCreated()->assertJsonPath('foto.pembuat', 'Budi <b>')->json();
+        $a = Article::findOrFail($r['id']);
+        $this->assertStringStartsWith('articles/foto-', $a->featured_image);
+        $this->assertSame([1400, 840], array_slice(getimagesizefromstring(Storage::disk('public')->get($a->featured_image)), 0, 2));
+        $this->get($r['pratinjau'])->assertOk()->assertSee('alt="Puskesmas di Jakarta"', false)->assertSee('Budi &lt;b&gt;', false)->assertSee('CC BY 4.0');
+
+        // Foto rusak atau dari alamat yang tidak diizinkan: draf tetap tersimpan dengan sampul buatan.
+        foreach (['https://upload.wikimedia.org/rusak.jpg', 'https://127.0.0.1/x.jpg', 'https://upload.wikimedia.org.jahat.test/x.jpg'] as $url) {
+            $r = $this->post('/api/otomasi/draf', $this->draft(['foto' => ['url' => $url] + $foto]))->assertCreated()->assertJsonPath('foto', null)->json();
+            $this->assertStringStartsWith('articles/sampul-', Article::findOrFail($r['id'])->featured_image);
         }
     }
 }

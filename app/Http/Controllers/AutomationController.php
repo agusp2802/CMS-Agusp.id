@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\Cover;
 use App\Support\Html;
+use App\Support\Photo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +56,14 @@ class AutomationController extends Controller
             'sampul' => ['nullable', 'array'],
             'sampul.besar' => ['nullable', 'string', 'max:60'],
             'sampul.kecil' => ['nullable', 'string', 'max:150'],
+            'foto' => ['nullable', 'array'],
+            'foto.url' => ['required_with:foto', 'url:https', 'max:1000'],
+            'foto.halaman' => ['required_with:foto', 'url:https', 'max:1000'],
+            'foto.pembuat' => ['nullable', 'string', 'max:200'],
+            'foto.lisensi' => ['required_with:foto', 'string', 'max:60'],
+            'foto.lisensi_url' => ['nullable', 'url:http,https', 'max:500'],
+            'foto.asal' => ['required_with:foto', 'string', 'max:60'],
+            'foto.alt' => ['nullable', 'string', 'max:250'],
             'sumber' => ['required', 'array', 'min:2', 'max:20'],
             'sumber.*.judul' => ['required', 'string', 'max:300'],
             'sumber.*.url' => ['required', 'url:http,https', 'max:1000'],
@@ -86,7 +95,9 @@ class AutomationController extends Controller
 
             return $article;
         });
-        $this->addCover($article, $data['sampul'] ?? []);
+        if (! $this->addPhoto($article, $data['foto'] ?? null)) {
+            $this->addCover($article, $data['sampul'] ?? []);
+        }
         Audit::log('articles', 'create', 'Draf otomatis: '.$article->title, $article);
 
         return response()->json($this->present($article), 201);
@@ -165,10 +176,34 @@ class AutomationController extends Controller
             'status' => $article->status,
             'jumlah_kata' => str_word_count(strip_tags((string) $article->body)),
             'gambar' => $article->share_image_url,
+            'foto' => $article->image_credit,
             'url' => route('article.show', $article->slug),
             'pratinjau' => URL::temporarySignedRoute('article.preview', now()->addDays(30), ['id' => $article->id]),
             'sunting' => route('admin.articles.edit', $article),
         ];
+    }
+
+    /** Foto nyata berlisensi bebas. Mengembalikan false kalau tidak ada atau gagal, supaya sampul buatan dipakai. */
+    private function addPhoto(Article $article, ?array $photo): bool
+    {
+        if (! $photo) {
+            return false;
+        }
+        try {
+            $path = 'articles/foto-'.$article->id.'-'.Str::lower(Str::random(10)).'.jpg';
+            Storage::disk('public')->put($path, Photo::fetch($photo['url']));
+            $article->update([
+                'featured_image' => $path,
+                'image_alt' => $photo['alt'] ?? null,
+                'image_credit' => collect($photo)->only(['halaman', 'pembuat', 'lisensi', 'lisensi_url', 'asal'])->all(),
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     /** Sampul dibuat dari teks pendek dan warna kategori. Kalau gagal, draf tetap tersimpan tanpa gambar. */

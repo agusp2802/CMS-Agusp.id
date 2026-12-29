@@ -50,6 +50,12 @@
             <div class="card shadow-2xl shadow-slate-900/10">
                 @include('partials.cover', ['article' => $article, 'class' => 'aspect-[21/9]', 'big' => true])
             </div>
+            @if($article->image_url && ($credit = $article->image_credit))
+                <p class="mt-3 text-center text-xs text-slate-400">
+                    Foto: <a href="{{ $credit['halaman'] }}" target="_blank" rel="noopener nofollow" class="underline">{{ ($credit['pembuat'] ?? '') ?: 'tanpa nama' }}, {{ $credit['asal'] }}</a>.
+                    Lisensi @if(! empty($credit['lisensi_url']))<a href="{{ $credit['lisensi_url'] }}" target="_blank" rel="noopener nofollow license" class="underline">{{ $credit['lisensi'] }}</a>@else{{ $credit['lisensi'] }}@endif, ukuran disesuaikan.
+                </p>
+            @endif
         </div>
 
         <div class="container-x mt-12 grid max-w-5xl gap-10 lg:grid-cols-[1fr_200px]">

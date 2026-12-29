@@ -120,13 +120,14 @@ class ArticleController extends Controller
 
         if ($request->boolean('remove_image') && $article->featured_image) {
             Storage::disk('public')->delete($article->featured_image);
-            $article->featured_image = null;
+            $article->fill(['featured_image' => null, 'image_alt' => null, 'image_credit' => null]);
         }
         if ($request->hasFile('featured_image')) {
             if ($article->featured_image) {
                 Storage::disk('public')->delete($article->featured_image);
             }
-            $article->featured_image = $request->file('featured_image')->store('articles', 'public');
+            // Foto pengganti bukan karya pembuat yang lama, jadi kreditnya ikut dihapus.
+            $article->fill(['featured_image' => $request->file('featured_image')->store('articles', 'public'), 'image_alt' => null, 'image_credit' => null]);
         }
 
         $publishedAt = $data['published_at'] ?? null;

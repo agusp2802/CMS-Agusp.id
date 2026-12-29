@@ -17,6 +17,7 @@ class Article extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'seo_noindex' => 'boolean',
+        'image_credit' => 'array',
     ];
 
     public function getRouteKeyName(): string
