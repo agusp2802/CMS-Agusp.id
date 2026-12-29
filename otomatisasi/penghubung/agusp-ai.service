@@ -14,6 +14,7 @@ Environment=RUANG_KERJA=/var/lib/aguspai/kerja
 Environment=ALAMAT=172.18.0.1
 Environment=PEMANGGIL=172.18.0.
 Environment=PORT=8765
+Environment="FOTO_UA=agusp.id-bot/1.0 (https://agusp.id)"
 # Berisi CLAUDE_CODE_OAUTH_TOKEN, ditulis oleh agusp-ai-masuk
 EnvironmentFile=-/etc/agusp-ai/token.env
 ExecStart=/usr/bin/node /opt/agusp-ai/server.mjs
