@@ -15,7 +15,9 @@ class Adsense
     /** Artikel dengan paragraf lebih sedikit dari ini tidak disisipi iklan di tengah. */
     private const MIN_PARAGRAPHS = 6;
 
-    private const AFTER_PARAGRAPH = 3;
+    public const DEFAULT_POSITION = 3;
+
+    public const MAX_POSITION = 10;
 
     /** Terima "pub-…", "ca-pub-…", atau seluruh potongan kode; hasilnya selalu "ca-pub-…". */
     public static function clientId(?string $value): ?string
@@ -34,6 +36,27 @@ class Adsense
         return preg_match('/^\d{6,20}$/', $value) ? $value : null;
     }
 
+    /** ID penerbit di dalam kode yang ditempel, bila bukan milik situs ini. */
+    public static function foreignClient(?string $code, ?string $client): ?string
+    {
+        preg_match_all('/\bpub-\d{16}(?!\d)/', (string) $code, $m);
+        foreach ($m[0] as $id) {
+            if ('ca-'.$id !== $client) {
+                return 'ca-'.$id;
+            }
+        }
+
+        return null;
+    }
+
+    /** Nomor slot unit "article" atau "end" yang boleh tampil; null bila kosong atau dimatikan di Admin → Iklan. */
+    public static function activeSlot(Setting $site, string $unit): ?string
+    {
+        $on = $site->adsense_units_enabled !== false && $site->{"adsense_{$unit}_enabled"} !== false;
+
+        return $on && filled($site->adsense_client) ? ($site->{"adsense_slot_{$unit}"} ?: null) : null;
+    }
+
     public static function allowed(Setting $site, bool $noindex = false): bool
     {
         return filled($site->adsense_client) && ! $noindex && request()->routeIs(...self::ROUTES);
@@ -46,8 +69,11 @@ class Adsense
             : null;
     }
 
-    /** Sisipkan iklan setelah paragraf ketiga (di tingkat teratas, jadi tidak pernah di dalam tabel, kutipan, atau daftar). */
-    public static function insert(string $html, string $ad): string
+    /**
+     * Sisipkan iklan setelah paragraf ke-$position (di tingkat teratas, jadi tidak pernah di dalam tabel, kutipan, atau daftar).
+     * Bila artikelnya lebih pendek dari posisi itu, iklan ditaruh sebelum paragraf terakhir.
+     */
+    public static function insert(string $html, string $ad, int $position = self::DEFAULT_POSITION): string
     {
         if (trim($html) === '' || trim($ad) === '') {
             return $html;
@@ -70,7 +96,7 @@ class Adsense
             return $html;
         }
 
-        $target = $paragraphs[self::AFTER_PARAGRAPH - 1];
+        $target = $paragraphs[max(1, min($position, count($paragraphs) - 1)) - 1];
         $out = '';
         foreach ($root->childNodes as $child) {
             $out .= $doc->saveHTML($child).($child->isSameNode($target) ? $ad : '');

@@ -19,6 +19,10 @@ class Setting extends Model
         'midtrans_production' => 'boolean',
         'midtrans_server_key' => 'encrypted',
         'seo_indexing_enabled' => 'boolean',
+        'adsense_units_enabled' => 'boolean',
+        'adsense_article_enabled' => 'boolean',
+        'adsense_article_position' => 'integer',
+        'adsense_end_enabled' => 'boolean',
         'automation_token_created_at' => 'datetime',
     ];
 

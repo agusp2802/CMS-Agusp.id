@@ -50,6 +50,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('themes/{key}', [Admin\ThemeController::class, 'destroy'])->name('themes.destroy');
         Route::post('themes/reset', [Admin\ThemeController::class, 'reset'])->name('themes.reset');
 
+        Route::get('iklan', [Admin\AdController::class, 'edit'])->name('ads');
+        Route::put('iklan', [Admin\AdController::class, 'update'])->name('ads.update');
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         Route::post('settings/token-otomatisasi', [Admin\SettingController::class, 'automationToken'])->name('settings.automation');

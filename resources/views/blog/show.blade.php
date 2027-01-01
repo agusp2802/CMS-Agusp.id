@@ -18,8 +18,8 @@
 @section('content')
     @php($ads = \App\Support\Adsense::allowed($site, (bool) $article->seo_noindex))
     @php($body = \App\Support\Html::clean($article->body))
-    @if($ads && $site->adsense_slot_article)
-        @php($body = \App\Support\Adsense::insert($body, view('partials.adsense', ['site' => $site, 'slot' => $site->adsense_slot_article, 'inArticle' => true])->render()))
+    @if($ads && ($slot = \App\Support\Adsense::activeSlot($site, 'article')))
+        @php($body = \App\Support\Adsense::insert($body, view('partials.adsense', ['site' => $site, 'slot' => $slot, 'inArticle' => true])->render(), $site->adsense_article_position ?? \App\Support\Adsense::DEFAULT_POSITION))
     @endif
     <div class="fixed inset-x-0 top-0 z-50 h-1"><div data-progress class="h-full w-0 bg-gradient-to-r from-brand-500 to-accent"></div></div>
 
@@ -71,8 +71,8 @@
             </aside>
         </div>
 
-        @if($ads && $site->adsense_slot_end)
-            <div class="container-x max-w-2xl">@include('partials.adsense', ['slot' => $site->adsense_slot_end])</div>
+        @if($ads && ($slot = \App\Support\Adsense::activeSlot($site, 'end')))
+            <div class="container-x max-w-2xl">@include('partials.adsense', ['slot' => $slot])</div>
         @endif
 
         @if($article->tags->count())

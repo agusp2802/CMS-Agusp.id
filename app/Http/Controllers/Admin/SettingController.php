@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Setting;
-use App\Support\Adsense;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 
@@ -30,9 +29,6 @@ class SettingController extends Controller
             'seo_home_title' => ['nullable', 'string', 'max:255'],
             'seo_home_description' => ['nullable', 'string', 'max:255'],
             'seo_google_site_verification' => ['nullable', 'string', 'max:255'],
-            'adsense_client' => ['nullable', 'string', 'max:1000'],
-            'adsense_slot_article' => ['nullable', 'string', 'max:2000'],
-            'adsense_slot_end' => ['nullable', 'string', 'max:2000'],
             'footer_about' => ['nullable', 'string', 'max:1000'],
             'footer_copyright' => ['nullable', 'string', 'max:255'],
             'contact_email' => ['nullable', 'email', 'max:255'],
@@ -49,18 +45,6 @@ class SettingController extends Controller
             'midtrans_server_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
         $data['seo_google_site_verification'] = \App\Support\Seo::verificationCode($data['seo_google_site_verification'] ?? null);
-        $adsense = [
-            'adsense_client' => [Adsense::clientId(...), 'ID penerbit tidak dikenali. Bentuknya pub- diikuti 16 angka.'],
-            'adsense_slot_article' => [Adsense::slotId(...), 'Nomor slot iklan hanya berisi angka.'],
-            'adsense_slot_end' => [Adsense::slotId(...), 'Nomor slot iklan hanya berisi angka.'],
-        ];
-        foreach ($adsense as $key => [$parse, $message]) {
-            $raw = $data[$key] ?? null;
-            $data[$key] = $parse($raw);
-            if (filled($raw) && $data[$key] === null) {
-                return back()->withInput()->withErrors([$key => $message])->withFragment('adsense');
-            }
-        }
         $data['seo_indexing_enabled'] = $request->boolean('seo_indexing_enabled');
         $data['store_enabled'] = $request->boolean('store_enabled');
         $data['manual_transfer_enabled'] = $request->boolean('manual_transfer_enabled');
