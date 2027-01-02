@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<!-- Cadangan: dipakai nginx hanya saat aplikasi agusp.id sedang mati. Halaman depan yang biasa ada di resources/views/gamehub/home.blade.php -->
+<!-- Cadangan: dipakai nginx hanya saat aplikasi agusp.id mati. Aslinya resources/views/gamehub/home.blade.php -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Game agusp.id: main langsung di browser</title>
 <meta name="description" content="Main Becak Barbar dan Gerobak Simulator langsung di browser, gratis dan tanpa install. Tonton gameplay-nya, lalu klik untuk bermain.">
 <link rel="canonical" href="https://game.agusp.id/">
-<meta name="theme-color" content="#a90f32">
+<meta name="theme-color" content="#ffc629">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:url" content="https://game.agusp.id/">
-<meta property="og:title" content="Game agusp.id">
+<meta property="og:title" content="Game agusp.id: main langsung di browser">
 <meta property="og:description" content="Main Becak Barbar dan Gerobak Simulator langsung di browser, gratis dan tanpa install. Tonton gameplay-nya, lalu klik untuk bermain.">
 <meta property="og:image" content="https://game.agusp.id/gambar/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,43 +20,69 @@
 <link rel="preload" href="/font/bowlby-one-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/gaya.css">
 </head>
-<body>
+<body style="background:#ffc629">
+<div class="pembuka" style="--latar:#ffc629;--tulisan:#2b0c12">
 <header class="tepi"><div class="isi">
   <a href="/"><b>game.agusp.id</b></a>
   <nav aria-label="Situs"><a href="https://agusp.id">Blog</a></nav>
 </div></header>
-<main>
+<div class="sapa tepi">
+  <h1>Game rasa Indonesia, main langsung di browser</h1>
+  <p>Kebut-kebutan naik becak dari kota ke kota, atau urus sawah warisan Kakek dan tarik gerobaknya ke pasar. Tonton cuplikan tiap game di bawah, pilih satu, langsung main.</p>  <a class="main" href="#game">Pilih game<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.500 5h17L10 18z"/></svg></a></div>
+<div class="panggung" aria-hidden="true">
+  <svg viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+  <path class="jauh" d="M0 300C90 285 150 190 232 128q20-14 40 2c70 60 130 130 230 152 80-16 128-58 190-60s120 62 200 66c110-10 190-96 276-170q22-18 44 0c84 74 140 158 222 176 60 4 110-20 166-16v142H0z"/>
+  <g class="dekat">
+    <path d="M0 352q200-34 420-14t420 0 400 2 360-8v88H0z"/>
+    <path d="M793 346h14l4-176h-22zM772 176h56l-9-14h-38zM800 104q17 26 0 58-17-32 0-58zM752 352l12-18h72l12 18z"/>
+    <path d="M70 352v-50h-14c-6-44-16-64-30-84 32 20 52 34 84 34s50-10 66-30c16 20 34 30 66 30s52-14 84-34c-14 20-24 40-30 84h-14v50z"/>
+    <path d="M1296 352v-46h-26l52-32 22-44h104l22 44 52 32h-26v46z"/>
+    <path d="M520 352v-16h12v-18h12v-20h12v-22h12l10-34 8-24 8 24 10 34h12v22h12v20h12v18h12v16z"/>
+    <path d="M1085 352v-12h10v-16h10v-18h10l12-40 12 40h10v18h10v16h10v12z"/>
+    <path d="M414 356c4-50 0-98-10-138-28-10-44 0-58 18 2-28 24-40 52-32-10-22-32-28-52-20 18-20 50-14 62 12 6-26 30-38 54-26-22 0-36 12-42 32 24-14 50-4 56 24-16-16-34-22-52-14 12 46 14 92 8 144z"/>
+    <path d="M1546 356c-2-46 4-88 14-126-26-8-42 2-54 18 2-26 22-38 48-30-8-20-30-26-48-18 16-18 46-14 58 12 4-26 28-36 50-26-20 0-34 12-38 30 22-12 46-4 52 22-16-14-32-20-48-12-12 42-16 84-16 130z"/>
+  </g>
+  <path class="lubang" d="M118 352v-32h14v32zM178 352v-32h14v32zM1364 352v-32h16v32zM1412 352v-32h16v32zM583 352v-20h10v20z"/>
+</svg>
+    <img class="becak" src="/gambar/pembuka-becak.webp" width="793" height="800" alt="">
+  <img class="gerobak" src="/gambar/pembuka-gerobak.webp" width="1252" height="800" alt="">
+  </div>
+<div class="jalan tepi">
+  <ul><li>Gratis, tanpa install dan tanpa daftar</li><li>Bisa di HP, tablet, dan komputer</li><li>Permainan tersimpan otomatis, bisa dilanjutkan kapan saja</li></ul></div>
+</div>
+<main id="game">
 <section class="game tepi" id="becak-barbar" style="--latar:#a90f32;--tulisan:#fff6e6;--tombol:#ffc629;--teks:#2b0c12"><div class="isi">
   <div class="kepala">
-    <h1><img src="/gambar/becak.svg" alt="Becak Barbar"></h1>
+    <h2><img src="/gambar/becak.svg" alt="Becak Barbar"></h2>
     <p>Balap becak 3D dari Makassar sampai Jakarta. Genjot, salip, dan tendang lawan sampai tumbang, atau keliling kota sesukamu.</p>
     <a class="main" href="/becak-barbar/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.500v17L18 10z"/></svg>Main sekarang</a>
   </div>
-  <ul class="deret">
-    <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Makassar"><video src="/klip/becak-makassar.mp4" poster="/klip/becak-makassar.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Makassar</span></a></li>
-    <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Bandung"><video src="/klip/becak-bandung.mp4" poster="/klip/becak-bandung.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Bandung</span></a></li>
-    <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Surabaya"><video src="/klip/becak-surabaya.mp4" poster="/klip/becak-surabaya.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Surabaya</span></a></li>
-    <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Jakarta"><video src="/klip/becak-jakarta.mp4" poster="/klip/becak-jakarta.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Jakarta</span></a></li>
-  </ul>
-</div></section>
+    <ul class="deret">
+        <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Makassar"><video src="/klip/becak-makassar.mp4"  poster="/klip/becak-makassar.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Makassar</span></a></li>
+        <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Bandung"><video src="/klip/becak-bandung.mp4"  poster="/klip/becak-bandung.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Bandung</span></a></li>
+        <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Surabaya"><video src="/klip/becak-surabaya.mp4"  poster="/klip/becak-surabaya.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Surabaya</span></a></li>
+        <li><a href="/becak-barbar/" aria-label="Main Becak Barbar: Jakarta"><video src="/klip/becak-jakarta.mp4"  poster="/klip/becak-jakarta.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Jakarta</span></a></li>
+      </ul>
+  </div></section>
 <section class="game tepi" id="gerobak-simulator" style="--latar:#1b5f78;--tulisan:#fff6e6;--tombol:#f2bd45;--teks:#2b0c12"><div class="isi">
   <div class="kepala">
-    <h2><img src="/gambar/logo.webp" alt="Gerobak Simulator" loading="lazy"></h2>
+    <h2><img src="/gambar/logo.webp" alt="Gerobak Simulator"></h2>
     <p>Kakek mewariskan sepetak sawah, gerobak tua, dan utang Rp500.000. Bertani, beternak, dan bangun desamu. Ceritanya bersuara bahasa Indonesia.</p>
     <a class="main" href="/gerobak-simulator/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.500v17L18 10z"/></svg>Main sekarang</a>
   </div>
-  <ul class="deret">
-    <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Tanam dan panen padi"><video src="/klip/gerobak-bertani.mp4" poster="/klip/gerobak-bertani.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Tanam dan panen padi</span></a></li>
-    <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Tarik gerobak ke pasar"><video src="/klip/gerobak-gerobak.mp4" poster="/klip/gerobak-gerobak.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Tarik gerobak ke pasar</span></a></li>
-    <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Rawat ternak"><video src="/klip/gerobak-ternak.mp4" poster="/klip/gerobak-ternak.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Rawat ternak</span></a></li>
-    <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Bajak pakai traktor"><video src="/klip/gerobak-traktor.mp4" poster="/klip/gerobak-traktor.webp" width="576" height="720" muted loop playsinline preload="none"></video><span>Bajak pakai traktor</span></a></li>
-  </ul>
-</div></section>
+    <ul class="deret">
+        <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Tanam dan panen padi"><video src="/klip/gerobak-bertani.mp4"  poster="/klip/gerobak-bertani.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Tanam dan panen padi</span></a></li>
+        <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Tarik gerobak ke pasar"><video src="/klip/gerobak-gerobak.mp4"  poster="/klip/gerobak-gerobak.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Tarik gerobak ke pasar</span></a></li>
+        <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Rawat ternak"><video src="/klip/gerobak-ternak.mp4"  poster="/klip/gerobak-ternak.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Rawat ternak</span></a></li>
+        <li><a href="/gerobak-simulator/" aria-label="Main Gerobak Simulator: Bajak pakai traktor"><video src="/klip/gerobak-traktor.mp4"  poster="/klip/gerobak-traktor.webp"  width="576" height="720" muted loop playsinline preload="none"></video><span>Bajak pakai traktor</span></a></li>
+      </ul>
+  </div></section>
 </main>
-<footer class="tepi"><div class="isi">
+<footer class="tepi" style="background:#0f3a4a;color:#fff6e6"><div class="isi">
   <p>Gratis, tanpa install. Simpanan permainan ada di browser yang kamu pakai.</p>
   <p><a href="https://agusp.id">agusp.id</a></p>
 </div></footer>
 <script src="/klip.js" defer></script>
+<script src="/hitung.js" defer></script>
 </body>
 </html>

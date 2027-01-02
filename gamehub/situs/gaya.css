@@ -9,16 +9,32 @@ a{color:inherit}
 .tepi{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .isi{max-width:1240px;margin-inline:auto}
 
-header{background:#a90f32}
 header .isi{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
 header b{font:400 19px/1 "Bowlby One",Impact,sans-serif}
 header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 header nav{display:flex;gap:22px}
 header nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
 
-.game{padding-block:clamp(14px,2vw,28px) clamp(36px,5vw,72px)}
+.pembuka{--gelap:color-mix(in srgb,var(--latar,#ffc629) 62%,#8a0f1c);--aspal:#3b0f1c;position:relative;overflow:hidden;background:var(--latar,#ffc629);color:var(--tulisan,#2b0c12)}
+.sapa{position:relative;z-index:2;text-align:center;padding-top:clamp(20px,3.4vh,44px)}
+.sapa h1{margin:0 auto;max-width:17em;font:400 clamp(33px,min(5vw,7.6vh),64px)/1.06 "Bowlby One",Impact,sans-serif;text-wrap:balance}
+.sapa p{margin:clamp(12px,1.6vw,20px) auto 0;max-width:35em;font-size:clamp(20px,1.75vw,24px);line-height:1.35;text-wrap:pretty}
+.sapa .main{margin-top:clamp(18px,2vw,26px);--tombol:#c4123a;--teks:#fff6e6;--gelap:#6d0a22}
+.panggung{position:relative;z-index:1;height:clamp(230px,min(30vw,42vh),430px);margin-top:clamp(-22px,-1.2vw,0px);pointer-events:none}
+.panggung>svg{position:absolute;left:50%;bottom:0;width:max(100%,1100px);height:100%;transform:translateX(-50%)}
+.panggung .jauh{fill:color-mix(in srgb,var(--latar,#ffc629) 86%,#d8431f)}
+.panggung .dekat{fill:color-mix(in srgb,var(--latar,#ffc629) 66%,#d8431f)}
+.panggung .lubang{fill:color-mix(in srgb,var(--latar,#ffc629) 86%,#d8431f)}
+.panggung img{position:absolute;bottom:-5%;height:95%;width:auto;max-width:none}
+.panggung .becak{right:calc(54% + 1vw)}
+.panggung .gerobak{left:calc(46% + 1vw)}
+.panggung .sendiri{left:50%;transform:translateX(-50%);max-width:92vw;object-fit:contain;object-position:bottom}
+.jalan{position:relative;background:var(--aspal);color:#fff6e6;padding-block:clamp(50px,4.6vw,66px) clamp(20px,2.4vw,32px)}
+.jalan::before{content:"";position:absolute;inset:clamp(28px,2.7vw,38px) 0 auto;height:5px;background:repeating-linear-gradient(90deg,#fff6e6 0 46px,transparent 46px 92px)}
+.jalan ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px clamp(24px,4vw,64px);max-width:1240px;margin:clamp(6px,1vw,12px) auto 0;padding:0;list-style:none;font-weight:700;font-size:21px;line-height:1.25;text-align:center}
+
+.game{padding-block:clamp(32px,4vw,60px) clamp(36px,5vw,72px)}
 .game{background:var(--latar,#a90f32);color:var(--tulisan,#fff6e6);--gelap:color-mix(in srgb,var(--latar,#a90f32) 68%,#000)}
-.game+.game{padding-top:clamp(32px,4vw,60px)}
 .nama{display:block;font:400 clamp(30px,3.4vw,46px)/1.05 "Bowlby One",Impact,sans-serif;overflow-wrap:anywhere}
 .kepala{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) auto;gap:clamp(20px,3.5vw,52px);align-items:center;margin-bottom:clamp(18px,2.4vw,32px)}
 .kepala h1,.kepala h2{margin:0;line-height:0}
@@ -47,6 +63,10 @@ footer p{margin:0}
   .deret li{flex:0 0 min(66vw,320px);scroll-snap-align:start}
 }
 @media(max-width:560px){
+  .panggung{height:215px;margin-top:10px}
+  .panggung .becak{right:calc(50% - 22px)}
+  .panggung .gerobak{left:calc(50% - 14px)}
+  .jalan ul{display:grid;gap:8px}
   .kepala{grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
   .kepala h1,.kepala h2{width:min(64vw,250px)}
   .main{width:100%}

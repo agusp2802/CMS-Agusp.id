@@ -38,12 +38,28 @@ class GamehubController extends Controller implements HasMiddleware
             'title' => ['required', 'string', 'max:70'],
             'description' => ['required', 'string', 'max:200'],
             'footer' => ['nullable', 'string', 'max:200'],
+            'hero_title' => ['required', 'string', 'max:80'],
+            'hero_text' => ['nullable', 'string', 'max:400'],
+            'hero_button' => ['required', 'string', 'max:30'],
+            'hero_points' => ['nullable', 'array', 'max:3'],
+            'hero_points.*' => ['nullable', 'string', 'max:80'],
+            'hero_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
             'color_header' => self::HEX,
             'color_footer' => self::HEX,
-        ], [], ['brand' => 'nama situs', 'title' => 'judul di Google', 'description' => 'keterangan di Google', 'footer' => 'teks bawah', 'color_header' => 'warna atas', 'color_footer' => 'warna bawah']);
+        ], [], ['brand' => 'nama situs', 'title' => 'judul di Google', 'description' => 'keterangan di Google', 'footer' => 'teks bawah', 'hero_title' => 'judul pembuka', 'hero_text' => 'penjelasan', 'hero_button' => 'tulisan tombol', 'hero_points.*' => 'poin', 'hero_image' => 'gambar pembuka', 'color_header' => 'warna atas', 'color_footer' => 'warna bawah']);
 
         $setting = Setting::query()->first() ?? new Setting;
+        $old = $setting->gamehub_options['hero_image'] ?? null;
+        $data['hero_points'] = array_values($data['hero_points'] ?? []);
+        $data['hero_image'] = $request->boolean('reset_hero_image') ? null : $old;
+        if ($request->hasFile('hero_image')) {
+            $data['hero_image'] = Gamehub::storeImage((string) file_get_contents($request->file('hero_image')->getRealPath()), 'logo', 1400)
+                ?? throw ValidationException::withMessages(['hero_image' => 'Gambar pembuka tidak bisa dibaca atau terlalu besar.']);
+        }
         $setting->fill(['gamehub_options' => $data])->save();
+        if ($old !== $data['hero_image']) {
+            Gamehub::deleteMedia($old);
+        }
         Audit::log('gamehub', 'update', 'Memperbarui tampilan gamehub');
 
         return redirect()->route('admin.gamehub.index')->with('success', 'Tampilan gamehub disimpan dan sudah berlaku.');

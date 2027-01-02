@@ -40,17 +40,22 @@ class Gamehub
         'mp3', 'ogg', 'oga', 'wav', 'm4a', 'aac', 'opus', 'flac', 'mp4', 'webm', 'woff', 'woff2', 'ttf', 'otf', 'fnt', 'atlas', 'glsl', 'vert', 'frag', 'webmanifest', 'tmx', 'tsx', 'ldtk'];
 
     public const DEFAULTS = [
+        'hero_title' => 'Game rasa Indonesia, main langsung di browser',
+        'hero_text' => 'Kebut-kebutan naik becak dari kota ke kota, atau urus sawah warisan Kakek dan tarik gerobaknya ke pasar. Tonton cuplikan tiap game di bawah, pilih satu, langsung main.',
+        'hero_button' => 'Pilih game',
+        'hero_points' => ['Gratis, tanpa install dan tanpa daftar', 'Bisa di HP, tablet, dan komputer', 'Permainan tersimpan otomatis, bisa dilanjutkan kapan saja'],
+        'hero_image' => null,
         'brand' => 'game.agusp.id',
         'title' => 'Game agusp.id: main langsung di browser',
         'description' => 'Main Becak Barbar dan Gerobak Simulator langsung di browser, gratis dan tanpa install. Tonton gameplay-nya, lalu klik untuk bermain.',
         'footer' => 'Gratis, tanpa install. Simpanan permainan ada di browser yang kamu pakai.',
-        'color_header' => '#a90f32',
+        'color_header' => '#ffc629',
         'color_footer' => '#0f3a4a',
     ];
 
     public static function options(?Setting $setting = null): array
     {
-        return array_filter((array) (($setting ?? Setting::current())->gamehub_options ?? []), 'filled') + self::DEFAULTS;
+        return array_merge(self::DEFAULTS, (array) (($setting ?? Setting::current())->gamehub_options ?? []));
     }
 
     public static function url(string $path = ''): string

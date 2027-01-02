@@ -81,11 +81,28 @@
     </ul>
 </div>
 
-<form method="POST" action="{{ route('admin.gamehub.update') }}" class="card mt-6 p-6">
+<form method="POST" action="{{ route('admin.gamehub.update') }}" enctype="multipart/form-data" class="card mt-6 p-6">
     @csrf @method('PUT')
     <h3 class="font-bold">Tampilan halaman depan</h3>
     <p class="mt-1 text-xs text-slate-500">Nama, teks, warna, dan video tiap game diatur lewat Sunting di daftar game.</p>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <h4 class="mt-5 text-sm font-bold">Bagian pembuka</h4>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm font-medium">Judul pembuka<input name="hero_title" value="{{ $o('hero_title') }}" maxlength="80" required class="input mt-1.5"></label>
+        <label class="block text-sm font-medium">Tulisan tombol<input name="hero_button" value="{{ $o('hero_button') }}" maxlength="30" required class="input mt-1.5"></label>
+        <label class="block text-sm font-medium sm:col-span-2">Penjelasan<textarea name="hero_text" rows="3" maxlength="400" class="input mt-1.5">{{ $o('hero_text') }}</textarea></label>
+        @foreach(range(0, 2) as $i)
+            <label class="block text-sm font-medium sm:col-span-2">Poin {{ $i + 1 }} (boleh kosong)<input name="hero_points[{{ $i }}]" value="{{ $o('hero_points')[$i] ?? '' }}" maxlength="80" class="input mt-1.5"></label>
+        @endforeach
+        <div class="sm:col-span-2">
+            <label class="block text-sm font-medium">Ganti gambar pembuka (boleh kosong)<input type="file" name="hero_image" accept="image/png,image/jpeg,image/webp" class="input mt-1.5"></label>
+            <p class="mt-1 text-xs text-slate-500">Paling pas PNG transparan yang lebar. Gambar bawaannya becak dan gerobak dari kedua game.</p>
+            @if($hub['hero_image'])
+                <div class="mt-3 flex flex-wrap items-center gap-4"><span class="rounded-xl p-3" style="background:{{ $hub['color_header'] }}"><img src="{{ \App\Support\Gamehub::url($hub['hero_image']) }}" alt="Gambar pembuka sekarang" class="h-20"></span><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="reset_hero_image" value="1"> Kembalikan gambar bawaan</label></div>
+            @endif
+        </div>
+    </div>
+    <h4 class="mt-6 text-sm font-bold">Umum</h4>
+    <div class="mt-3 grid gap-4 sm:grid-cols-2">
         <label class="block text-sm font-medium">Nama situs<input name="brand" value="{{ $o('brand') }}" maxlength="40" required class="input mt-1.5"></label>
         <label class="block text-sm font-medium">Judul di tab dan Google<input name="title" value="{{ $o('title') }}" maxlength="70" required class="input mt-1.5"></label>
         <label class="block text-sm font-medium sm:col-span-2">Keterangan di Google dan saat dibagikan<textarea name="description" rows="2" maxlength="200" required class="input mt-1.5">{{ $o('description') }}</textarea></label>

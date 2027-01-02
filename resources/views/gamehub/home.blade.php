@@ -20,15 +20,34 @@
 <link rel="stylesheet" href="/gaya.css">
 </head>
 <body style="background:{{ $hub['color_header'] }}">
-<header class="tepi" style="background:{{ $hub['color_header'] }};color:{{ \App\Support\Gamehub::textOn($hub['color_header']) }}"><div class="isi">
+<div class="pembuka" style="--latar:{{ $hub['color_header'] }};--tulisan:{{ \App\Support\Gamehub::textOn($hub['color_header']) }}">
+<header class="tepi"><div class="isi">
   <a href="/"><b>{{ $hub['brand'] }}</b></a>
   <nav aria-label="Situs"><a href="{{ config('app.url') }}">Blog</a></nav>
 </div></header>
-<main>
+<div class="sapa tepi">
+  <h1>{{ $hub['hero_title'] }}</h1>
+  @if($hub['hero_text'])<p>{{ $hub['hero_text'] }}</p>@endif
+  @if($games->isNotEmpty())<a class="main" href="#game">{{ $hub['hero_button'] }}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.500 5h17L10 18z"/></svg></a>@endif
+</div>
+<div class="panggung" aria-hidden="true">
+  @include('gamehub.kampung')
+  @if($hub['hero_image'])
+  <img class="sendiri" src="/{{ $hub['hero_image'] }}" alt="">
+  @else
+  <img class="becak" src="/gambar/pembuka-becak.webp" width="793" height="800" alt="">
+  <img class="gerobak" src="/gambar/pembuka-gerobak.webp" width="1252" height="800" alt="">
+  @endif
+</div>
+<div class="jalan tepi">
+  @if($points = array_filter($hub['hero_points'] ?? [], 'filled'))<ul>@foreach($points as $point)<li>{{ $point }}</li>@endforeach</ul>@endif
+</div>
+</div>
+<main id="game">
 @foreach($games as $game)
 <section class="game tepi" id="{{ $game->slug }}" style="{{ $game->style }}"><div class="isi">
   <div class="kepala">
-    <{{ $loop->first ? 'h1' : 'h2' }}>@if($game->logo)<img src="/{{ $game->logo }}" alt="{{ $game->name }}">@else<span class="nama">{{ $game->name }}</span>@endif</{{ $loop->first ? 'h1' : 'h2' }}>
+    <h2>@if($game->logo)<img src="/{{ $game->logo }}" alt="{{ $game->name }}">@else<span class="nama">{{ $game->name }}</span>@endif</h2>
     <p>{{ $game->description }}</p>
     <a class="main" href="/{{ $game->slug }}/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.500v17L18 10z"/></svg>{{ $game->button }}</a>
   </div>

@@ -59,7 +59,7 @@ class GamehubTest extends TestCase
 
     public function test_home_shows_games_in_order_without_cookies(): void
     {
-        $r = $this->get(self::HUB.'/')->assertOk()->assertSeeInOrder(['Becak Barbar', 'klip/becak-makassar.mp4', 'Gerobak Simulator'], false);
+        $r = $this->get(self::HUB.'/')->assertOk()->assertSeeInOrder(['<h1>', 'pembuka-becak', '<main id="game">', 'Becak Barbar', 'klip/becak-makassar.mp4', 'Gerobak Simulator'], false);
         $this->assertSame([], $r->headers->getCookies());
         $this->get('http://localhost/')->assertOk()->assertDontSee('klip/becak-makassar.mp4', false);
     }
@@ -90,8 +90,15 @@ class GamehubTest extends TestCase
     public function test_appearance_order_and_visibility(): void
     {
         $this->admin();
-        $this->put('/admin/gamehub/tampilan', ['brand' => 'Hub <i>', 'title' => 'Judul baru', 'description' => 'Ket', 'footer' => '', 'color_header' => '#ffffff', 'color_footer' => '#000000'])->assertSessionHasNoErrors();
+        $this->put('/admin/gamehub/tampilan', ['hero_title' => 'Halo <u>', 'hero_text' => '', 'hero_button' => 'Lihat', 'hero_points' => ['Poin A', '', ''], 'hero_image' => UploadedFile::fake()->image('h.png', 400, 200), 'brand' => 'Hub <i>', 'title' => 'Judul baru', 'description' => 'Ket', 'footer' => '', 'color_header' => '#ffffff', 'color_footer' => '#000000'])->assertSessionHasNoErrors();
         $this->put('/admin/gamehub/tampilan', ['brand' => 'x', 'title' => 'x', 'description' => 'x', 'color_header' => 'red;}', 'color_footer' => '#000000'])->assertSessionHasErrors('color_header');
+        $image = $this->trash[] = Gamehub::options()['hero_image'];
+        $this->get(self::HUB.'/')->assertSeeInOrder(['<h1>Halo &lt;u&gt;</h1>', $image, '<li>Poin A</li></ul>', '<main id="game">'], false)->assertDontSee('pembuka-becak', false)->assertDontSee('Simpanan permainan ada');
+        $form = ['hero_title' => 'a', 'hero_button' => 'b', 'brand' => 'Hub <i>', 'title' => 'Judul baru', 'description' => 'Ket', 'color_header' => '#ffffff', 'color_footer' => '#000000'];
+        $this->put('/admin/gamehub/tampilan', $form);
+        $this->assertSame($image, Gamehub::options()['hero_image']);
+        $this->put('/admin/gamehub/tampilan', $form + ['reset_hero_image' => 1]);
+        $this->assertFileDoesNotExist(Gamehub::dir($image));
         $becak = Game::where('slug', 'becak-barbar')->firstOrFail();
         $this->patch("/admin/gamehub/game/{$becak->id}/geser", ['arah' => 'turun']);
         $this->get(self::HUB.'/')->assertSee('<title>Judul baru</title>', false)->assertSee('Hub &lt;i&gt;', false)->assertSeeInOrder(['id="gerobak-simulator"', 'id="becak-barbar"'], false);
