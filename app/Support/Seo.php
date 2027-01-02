@@ -71,7 +71,7 @@ class Seo
             '@id' => url('/').'#organization',
             'name' => $site->site_name,
             'url' => url('/'),
-            'logo' => ['@type' => 'ImageObject', 'url' => asset('images/icon-512.png'), 'width' => 512, 'height' => 512],
+            'logo' => ['@type' => 'ImageObject', 'url' => Branding::icon(512, $site), 'width' => 512, 'height' => 512],
             'email' => $site->contact_email,
             'sameAs' => array_values(array_filter([$site->social_instagram, $site->social_x, $site->social_github, $site->social_linkedin])),
         ]);

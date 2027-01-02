@@ -43,7 +43,12 @@ class SettingController extends Controller
             'midtrans_merchant_id' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
             'midtrans_client_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
             'midtrans_server_key' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
-        ]);
+            // Tanpa SVG: SVG bisa berisi skrip. Gambar diproses ulang jadi PNG baru.
+            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'logo_dark' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+        ], ['logo.mimes' => 'Logo harus PNG, JPG, atau WebP.', 'logo_dark.mimes' => 'Logo harus PNG, JPG, atau WebP.', 'favicon.mimes' => 'Ikon harus PNG, JPG, atau WebP.']);
+        unset($data['logo'], $data['logo_dark'], $data['favicon']);
         $data['seo_google_site_verification'] = \App\Support\Seo::verificationCode($data['seo_google_site_verification'] ?? null);
         $data['seo_indexing_enabled'] = $request->boolean('seo_indexing_enabled');
         $data['store_enabled'] = $request->boolean('store_enabled');
@@ -67,10 +72,41 @@ class SettingController extends Controller
             return back()->withInput()->withErrors(['manual_transfer_enabled' => 'Aktifkan minimal satu metode pembayaran.'])->withFragment('toko');
         }
 
-        $setting->fill($data)->save();
+        $branding = $this->branding($request, $setting);
+        $setting->fill($data + $branding['data'])->save();
+        array_map([\App\Support\Branding::class, 'deleteLogo'], $branding['oldLogos']);
+        \App\Support\Branding::deleteIcon($branding['oldIcon']);
         Audit::log('settings', 'update', 'Memperbarui pengaturan situs'.(array_key_exists('midtrans_server_key', $data) ? ' (termasuk Server Key Midtrans)' : ''));
 
         return back()->with('success', 'Pengaturan disimpan.');
+    }
+
+    /** Logo terang, logo gelap, dan ikon: unggah baru atau hapus. Berkas lama dihapus setelah tersimpan. */
+    private function branding(Request $request, Setting $setting): array
+    {
+        $data = [];
+        $oldLogos = [];
+        $oldIcon = null;
+        foreach (['logo' => 'logo_path', 'logo_dark' => 'logo_dark_path'] as $field => $column) {
+            if ($request->hasFile($field)) {
+                $data[$column] = \App\Support\Branding::storeLogo($request->file($field), $field);
+            } elseif ($request->boolean("remove_{$field}")) {
+                $data[$column] = null;
+            }
+            if (array_key_exists($column, $data)) {
+                $oldLogos[] = $setting->$column;
+            }
+        }
+        if ($request->hasFile('favicon')) {
+            $data['favicon_path'] = \App\Support\Branding::storeIcon($request->file('favicon'));
+        } elseif ($request->boolean('remove_favicon')) {
+            $data['favicon_path'] = null;
+        }
+        if (array_key_exists('favicon_path', $data)) {
+            $oldIcon = $setting->favicon_path;
+        }
+
+        return ['data' => $data, 'oldLogos' => $oldLogos, 'oldIcon' => $oldIcon];
     }
 
     /** Buat atau cabut token API otomatisasi (n8n). Token hanya ditampilkan sekali; yang disimpan hash-nya. */

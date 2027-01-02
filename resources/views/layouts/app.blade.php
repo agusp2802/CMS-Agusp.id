@@ -15,9 +15,13 @@
     <meta name="robots" content="{{ ! $site->seo_indexing_enabled || ($noindex ?? false) ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    @if(\App\Support\Branding::hasCustomIcon($site))
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Support\Branding::icon(32, $site) }}">
+    @else
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    @endif
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Branding::icon(192, $site) }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Branding::icon(180, $site) }}">
     @if($site->seo_google_site_verification)<meta name="google-site-verification" content="{{ $site->seo_google_site_verification }}">@endif
 
     <meta property="og:site_name" content="{{ $siteName }}">
@@ -65,9 +69,8 @@
 
     <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/80">
         <div class="container-x flex h-16 items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="group flex items-center gap-2.5">
-                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent text-sm font-extrabold text-white shadow-lg shadow-brand-500/30 transition group-hover:rotate-6">{{ mb_strtolower(mb_substr($siteName, 0, 2)) }}</span>
-                <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">{{ $siteName }}</span>
+            <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-2.5" aria-label="{{ $siteName }}">
+                @include('partials.site-logo', ['logoClass' => 'h-8 sm:h-9', 'glow' => true])
             </a>
 
             <nav class="hidden items-center md:flex">
@@ -128,9 +131,8 @@
     <footer class="mt-24 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/50">
         <div class="container-x grid gap-10 py-14 md:grid-cols-12">
             <div class="md:col-span-5">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-accent text-sm font-extrabold text-white">{{ mb_strtolower(mb_substr($siteName, 0, 2)) }}</span>
-                    <span class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $siteName }}</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5" aria-label="{{ $siteName }}">
+                    @include('partials.site-logo', ['logoClass' => 'h-9'])
                 </a>
                 <p class="mt-4 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">{{ $site->footer_about ?: $site->site_description }}</p>
                 @if($site->contact_email)

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Dashboard' }} · Admin agusp.id</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Branding::icon(192) }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|fraunces:600&display=swap" rel="stylesheet">
     <script>if (localStorage.theme === 'dark' || (!('theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');</script>
@@ -37,7 +38,7 @@
 <div class="flex min-h-screen">
     <aside data-sidebar class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex dark:border-slate-800 dark:bg-slate-900">
         <a href="{{ route('admin.dashboard') }}" class="flex h-16 items-center gap-2.5 border-b border-slate-200 px-6 dark:border-slate-800">
-            <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-fuchsia-500 text-sm font-extrabold text-white">ap</span>
+            <img src="{{ \App\Support\Branding::icon(192) }}" alt="" class="h-9 w-9 rounded-xl">
             <span><span class="block text-sm font-extrabold text-slate-900 dark:text-white">agusp.id</span><span class="block text-[11px] text-slate-500">Panel Admin</span></span>
         </a>
         <nav class="flex-1 space-y-1 overflow-y-auto p-4">

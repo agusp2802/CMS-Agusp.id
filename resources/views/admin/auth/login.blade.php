@@ -13,7 +13,7 @@
     </div>
     <div class="w-full max-w-sm">
         <div class="text-center">
-            <span class="inline-grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 via-violet-500 to-fuchsia-500 text-xl font-extrabold text-white shadow-xl shadow-brand-500/30">ap</span>
+            <img src="{{ \App\Support\Branding::icon(192) }}" alt="" class="mx-auto h-14 w-14 rounded-2xl shadow-xl shadow-brand-500/30">
             <h1 class="mt-5 font-serif text-3xl font-semibold text-slate-900 dark:text-white">Selamat datang</h1>
             <p class="mt-2 text-sm text-slate-500">Masuk untuk mengelola agusp.id</p>
         </div>

@@ -2,8 +2,41 @@
 
 @section('content')
 @php($f = fn ($k) => old($k, $setting->$k))
-<form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6">
+<form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="space-y-6">
     @csrf @method('PUT')
+    <div class="card p-6" id="logo">
+        <h3 class="font-bold">Logo & ikon situs</h3>
+        <p class="mt-1 text-sm text-slate-500">Tampil di header dan footer semua tema, tab browser, ikon HP, dan data logo untuk Google. PNG berlatar transparan paling bagus. SVG tidak diterima demi keamanan.</p>
+        @php($logo = \App\Support\Branding::logo($setting))
+        @php($logoDark = \App\Support\Branding::logoDark($setting))
+        @php($customIcon = \App\Support\Branding::hasCustomIcon($setting))
+        <div class="mt-5 grid gap-5 lg:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                <p class="text-sm font-semibold">Logo (latar terang)</p>
+                <div class="mt-3 grid h-20 place-items-center rounded-xl bg-white px-4 ring-1 ring-slate-100">@if($logo)<img src="{{ $logo }}" alt="Logo sekarang" class="max-h-12 max-w-full">@else<span class="text-xs text-slate-400">Belum ada. Dipakai huruf “{{ mb_strtolower(mb_substr($setting->site_name, 0, 2)) }}” + nama situs.</span>@endif</div>
+                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700">
+                @error('logo')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                <p class="mt-2 text-xs text-slate-500">Logo mendatar, tinggi minimal 120 px. Nama situs di header diganti logo ini.</p>
+                @if($logo)<label class="mt-2 flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="remove_logo" value="1"> Hapus logo</label>@endif
+            </div>
+            <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                <p class="text-sm font-semibold">Logo mode gelap <span class="font-normal text-slate-400">(opsional)</span></p>
+                <div class="mt-3 grid h-20 place-items-center rounded-xl bg-slate-900 px-4">@if($logoDark)<img src="{{ $logoDark }}" alt="Logo gelap sekarang" class="max-h-12 max-w-full">@elseif($logo)<img src="{{ $logo }}" alt="" class="max-h-12 max-w-full">@else<span class="text-xs text-slate-500">Belum ada</span>@endif</div>
+                <input type="file" name="logo_dark" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700">
+                @error('logo_dark')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                <p class="mt-2 text-xs text-slate-500">Biasanya versi putih. Kosong = logo biasa dipakai juga di mode gelap.</p>
+                @if($logoDark)<label class="mt-2 flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="remove_logo_dark" value="1"> Hapus logo gelap</label>@endif
+            </div>
+            <div class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
+                <p class="text-sm font-semibold">Favicon / ikon situs</p>
+                <div class="mt-3 flex h-20 items-center justify-center gap-4 rounded-xl bg-slate-50 dark:bg-slate-800"><img src="{{ \App\Support\Branding::icon(192, $setting) }}" alt="Ikon sekarang" class="h-14 w-14 rounded-xl"><img src="{{ \App\Support\Branding::icon(32, $setting) }}" alt="" class="h-4 w-4"></div>
+                <input type="file" name="favicon" accept="image/png,image/jpeg,image/webp" class="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700">
+                @error('favicon')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                <p class="mt-2 text-xs text-slate-500">Gambar persegi, disarankan 512×512 px. Otomatis dibuat ukuran 32, 180, 192, dan 512.</p>
+                @if($customIcon)<label class="mt-2 flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="remove_favicon" value="1"> Kembali ke ikon bawaan</label>@endif
+            </div>
+        </div>
+    </div>
     <div class="card p-6">
         <h3 class="font-bold">Identitas situs</h3>
         <div class="mt-4 grid gap-4 md:grid-cols-2">
