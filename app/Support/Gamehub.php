@@ -120,7 +120,7 @@ class Gamehub
     public static function storeImage(string $bytes, string $folder, int $maxWidth): ?string
     {
         $size = @getimagesizefromstring($bytes);
-        if (! $size || $size[0] * $size[1] > 40_000_000 || ! ($src = @imagecreatefromstring($bytes))) {
+        if (! $size || $size[0] * $size[1] > 12_000_000 || ! ($src = @imagecreatefromstring($bytes))) {
             return null;
         }
         $w = min($maxWidth, imagesx($src));
