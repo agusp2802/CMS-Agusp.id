@@ -45,6 +45,8 @@ class Gamehub
         'hero_button' => 'Pilih game',
         'hero_points' => ['Gratis, tanpa install dan tanpa daftar', 'Bisa di HP, tablet, dan komputer', 'Permainan tersimpan otomatis, bisa dilanjutkan kapan saja'],
         'hero_image' => null,
+        'hero_video_on' => true,
+        'hero_video' => null,                                   // null = cuplikan bawaan
         'brand' => 'game.agusp.id',
         'title' => 'Game agusp.id: main langsung di browser',
         'description' => 'Main Becak Barbar dan Gerobak Simulator langsung di browser, gratis dan tanpa install. Tonton gameplay-nya, lalu klik untuk bermain.',

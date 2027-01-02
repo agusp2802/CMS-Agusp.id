@@ -94,8 +94,14 @@
             <label class="block text-sm font-medium sm:col-span-2">Poin {{ $i + 1 }} (boleh kosong)<input name="hero_points[{{ $i }}]" value="{{ $o('hero_points')[$i] ?? '' }}" maxlength="80" class="input mt-1.5"></label>
         @endforeach
         <div class="sm:col-span-2">
+            <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="hero_video_on" value="1" @checked($errors->any() ? old('hero_video_on') : $hub['hero_video_on'])> Tampilkan video cuplikan</label>
+            <label class="mt-3 block text-sm font-medium">Ganti video cuplikan (boleh kosong)<input type="file" name="hero_video" accept="video/mp4,video/webm" class="input mt-1.5"></label>
+            <p class="mt-1 text-xs text-slate-500">Mendatar 16:9, MP4 H.264, maksimal {{ \App\Support\Gamehub::MAX_VIDEO_MB }} MB. Diputar tanpa suara, pengunjung bisa menyalakan suaranya.</p>
+            @if($hub['hero_video'])<label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="reset_hero_video" value="1"> Kembalikan cuplikan bawaan</label>@endif
+        </div>
+        <div class="sm:col-span-2">
             <label class="block text-sm font-medium">Ganti gambar pembuka (boleh kosong)<input type="file" name="hero_image" accept="image/png,image/jpeg,image/webp" class="input mt-1.5"></label>
-            <p class="mt-1 text-xs text-slate-500">Paling pas PNG transparan yang lebar. Gambar bawaannya becak dan gerobak dari kedua game.</p>
+            <p class="mt-1 text-xs text-slate-500">Paling pas PNG transparan yang lebar. Gambar bawaannya becak dan gerobak dari kedua game. Gambar buatanmu tampil saat video cuplikan dimatikan.</p>
             @if($hub['hero_image'])
                 <div class="mt-3 flex flex-wrap items-center gap-4"><span class="rounded-xl p-3" style="background:{{ $hub['color_header'] }}"><img src="{{ \App\Support\Gamehub::url($hub['hero_image']) }}" alt="Gambar pembuka sekarang" class="h-20"></span><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="reset_hero_image" value="1"> Kembalikan gambar bawaan</label></div>
             @endif

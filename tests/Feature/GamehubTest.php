@@ -92,6 +92,7 @@ class GamehubTest extends TestCase
         $this->admin();
         $this->put('/admin/gamehub/tampilan', ['hero_title' => 'Halo <u>', 'hero_text' => '', 'hero_button' => 'Lihat', 'hero_points' => ['Poin A', '', ''], 'hero_image' => UploadedFile::fake()->image('h.png', 400, 200), 'brand' => 'Hub <i>', 'title' => 'Judul baru', 'description' => 'Ket', 'footer' => '', 'color_header' => '#ffffff', 'color_footer' => '#000000'])->assertSessionHasNoErrors();
         $this->put('/admin/gamehub/tampilan', ['brand' => 'x', 'title' => 'x', 'description' => 'x', 'color_header' => 'red;}', 'color_footer' => '#000000'])->assertSessionHasErrors('color_header');
+        $this->assertFalse(Gamehub::options()['hero_video_on']);
         $image = $this->trash[] = Gamehub::options()['hero_image'];
         $this->get(self::HUB.'/')->assertSeeInOrder(['<h1>Halo &lt;u&gt;</h1>', $image, '<li>Poin A</li></ul>', '<main id="game">'], false)->assertDontSee('pembuka-becak', false)->assertDontSee('Simpanan permainan ada');
         $form = ['hero_title' => 'a', 'hero_button' => 'b', 'brand' => 'Hub <i>', 'title' => 'Judul baru', 'description' => 'Ket', 'color_header' => '#ffffff', 'color_footer' => '#000000'];
@@ -99,6 +100,14 @@ class GamehubTest extends TestCase
         $this->assertSame($image, Gamehub::options()['hero_image']);
         $this->put('/admin/gamehub/tampilan', $form + ['reset_hero_image' => 1]);
         $this->assertFileDoesNotExist(Gamehub::dir($image));
+        $clip = tempnam(sys_get_temp_dir(), 'vid');
+        copy(base_path('gamehub/situs/klip/gerobak-ternak.mp4'), $clip);
+        $this->put('/admin/gamehub/tampilan', $form + ['hero_video_on' => 1, 'hero_video' => new UploadedFile($clip, 'a.mp4', 'video/mp4', null, true)])->assertSessionHasNoErrors();
+        $video = $this->trash[] = Gamehub::options()['hero_video'];
+        $this->get(self::HUB.'/')->assertSee('src="/'.$video, false)->assertDontSee('klip/cuplikan', false);
+        $this->put('/admin/gamehub/tampilan', $form + ['hero_video_on' => 1, 'reset_hero_video' => 1]);
+        $this->assertFileDoesNotExist(Gamehub::dir($video));
+        $this->get(self::HUB.'/')->assertSee('klip/cuplikan.mp4', false);
         $becak = Game::where('slug', 'becak-barbar')->firstOrFail();
         $this->patch("/admin/gamehub/game/{$becak->id}/geser", ['arah' => 'turun']);
         $this->get(self::HUB.'/')->assertSee('<title>Judul baru</title>', false)->assertSee('Hub &lt;i&gt;', false)->assertSeeInOrder(['id="gerobak-simulator"', 'id="becak-barbar"'], false);

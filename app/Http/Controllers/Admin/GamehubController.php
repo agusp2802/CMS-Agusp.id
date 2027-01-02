@@ -44,9 +44,10 @@ class GamehubController extends Controller implements HasMiddleware
             'hero_points' => ['nullable', 'array', 'max:3'],
             'hero_points.*' => ['nullable', 'string', 'max:80'],
             'hero_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
+            'hero_video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:'.Gamehub::MAX_VIDEO_MB * 1024],
             'color_header' => self::HEX,
             'color_footer' => self::HEX,
-        ], [], ['brand' => 'nama situs', 'title' => 'judul di Google', 'description' => 'keterangan di Google', 'footer' => 'teks bawah', 'hero_title' => 'judul pembuka', 'hero_text' => 'penjelasan', 'hero_button' => 'tulisan tombol', 'hero_points.*' => 'poin', 'hero_image' => 'gambar pembuka', 'color_header' => 'warna atas', 'color_footer' => 'warna bawah']);
+        ], ['hero_video.mimetypes' => 'Cuplikan harus MP4 atau WebM.', 'hero_video.max' => 'Ukuran cuplikan maksimal '.Gamehub::MAX_VIDEO_MB.' MB.'], ['hero_video' => 'cuplikan', 'brand' => 'nama situs', 'title' => 'judul di Google', 'description' => 'keterangan di Google', 'footer' => 'teks bawah', 'hero_title' => 'judul pembuka', 'hero_text' => 'penjelasan', 'hero_button' => 'tulisan tombol', 'hero_points.*' => 'poin', 'hero_image' => 'gambar pembuka', 'color_header' => 'warna atas', 'color_footer' => 'warna bawah']);
 
         $setting = Setting::query()->first() ?? new Setting;
         $old = $setting->gamehub_options['hero_image'] ?? null;
@@ -56,7 +57,17 @@ class GamehubController extends Controller implements HasMiddleware
             $data['hero_image'] = Gamehub::storeImage((string) file_get_contents($request->file('hero_image')->getRealPath()), 'logo', 1400)
                 ?? throw ValidationException::withMessages(['hero_image' => 'Gambar pembuka tidak bisa dibaca atau terlalu besar.']);
         }
+        $oldVideo = $setting->gamehub_options['hero_video'] ?? null;
+        $data['hero_video_on'] = $request->boolean('hero_video_on');
+        $data['hero_video'] = match (true) {
+            $request->hasFile('hero_video') => Gamehub::storeVideo($request->file('hero_video')),
+            $request->boolean('reset_hero_video') => null,
+            default => $oldVideo,
+        };
         $setting->fill(['gamehub_options' => $data])->save();
+        if ($oldVideo !== $data['hero_video']) {
+            Gamehub::deleteMedia($oldVideo);
+        }
         if ($old !== $data['hero_image']) {
             Gamehub::deleteMedia($old);
         }

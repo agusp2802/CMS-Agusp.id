@@ -28,18 +28,24 @@
 <div class="sapa tepi">
   <h1>{{ $hub['hero_title'] }}</h1>
   @if($hub['hero_text'])<p>{{ $hub['hero_text'] }}</p>@endif
-  @if($games->isNotEmpty())<a class="main" href="#game">{{ $hub['hero_button'] }}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.500 5h17L10 18z"/></svg></a>@endif
 </div>
-<div class="panggung" aria-hidden="true">
+<div class="panggung {{ $hub['hero_video_on'] ? 'berlayar' : '' }}">
   @include('gamehub.kampung')
-  @if($hub['hero_image'])
+  @if($hub['hero_video_on'])
+  <div class="layar">
+    <video src="/{{ $hub['hero_video'] ?: 'klip/cuplikan.mp4' }}" @unless($hub['hero_video']) poster="/klip/cuplikan.webp" @endunless width="1280" height="720" muted loop playsinline preload="{{ $hub['hero_video'] ? 'metadata' : 'none' }}" aria-label="Cuplikan permainan"></video>
+    <button type="button" data-suara aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="bunyi" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="bisu" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg><span>Nyalakan suara</span></button>
+  </div>
+  @endif
+  @if($hub['hero_image'] && ! $hub['hero_video_on'])
   <img class="sendiri" src="/{{ $hub['hero_image'] }}" alt="">
-  @else
+  @elseif(! $hub['hero_image'])
   <img class="becak" src="/gambar/pembuka-becak.webp" width="793" height="800" alt="">
   <img class="gerobak" src="/gambar/pembuka-gerobak.webp" width="1252" height="800" alt="">
   @endif
 </div>
 <div class="jalan tepi">
+  @if($games->isNotEmpty())<a class="main" href="#game">{{ $hub['hero_button'] }}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.500 5h17L10 18z"/></svg></a>@endif
   @if($points = array_filter($hub['hero_points'] ?? [], 'filled'))<ul>@foreach($points as $point)<li>{{ $point }}</li>@endforeach</ul>@endif
 </div>
 </div>
