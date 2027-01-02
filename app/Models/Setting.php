@@ -13,6 +13,7 @@ class Setting extends Model
     protected $casts = [
         'theme_options' => 'array',
         'hidden_themes' => 'array',
+        'gamehub_options' => 'array',
         'store_enabled' => 'boolean',
         'manual_transfer_enabled' => 'boolean',
         'midtrans_enabled' => 'boolean',

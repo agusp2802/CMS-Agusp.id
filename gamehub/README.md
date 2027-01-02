@@ -1,6 +1,8 @@
 # Gamehub (https://game.agusp.id)
 
-Situs statis di VPS agusp.id, terpisah dari aplikasi Laravel.
+Halaman depan, statistik, dan unggahan game diatur dari **Admin → Gamehub** di agusp.id (`app/Support/Gamehub.php`, `resources/views/gamehub/home.blade.php`). Folder ini berisi berkas statisnya: kedua game bawaan, klip, font, dan gaya. `situs/index.html` hanya cadangan saat aplikasi mati.
+
+Unggahan dari admin ada di `storage/app/gamehub` pada VPS dan didahulukan nginx atas berkas dari folder ini.
 
 | Bagian | Isi |
 |---|---|
@@ -13,4 +15,4 @@ Isi kedua game diambil dari folder "Game Gerobak Simulator" (`balap-becak/becak-
 
 Memperbarui: `bash gamehub/susun.sh && bash gamehub/vps/pasang.sh`
 
-Menambah game: salin satu `<section class="game">` di `situs/index.html`, taruh klip 4:5 (576x720, sekitar 8 detik, tanpa suara) dan posternya di `situs/klip/`, lalu tambahkan penyalinan gamenya di `susun.sh`.
+Menambah game atau video: lewat Admin → Gamehub.

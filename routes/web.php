@@ -3,12 +3,19 @@
 use App\Http\Controllers\AutomationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\GamehubController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\ThemeAssetController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Admin;
+
+// Halaman depan game.agusp.id. Tanpa sesi dan cookie; nginx hanya meneruskan "/" dan "/hitung" ke sini.
+Route::domain((string) parse_url((string) config('gamehub.url'), PHP_URL_HOST))->withoutMiddleware('web')->group(function () {
+    Route::get('/', [GamehubController::class, 'home'])->name('gamehub.home');
+    Route::post('/hitung', [GamehubController::class, 'hit'])->middleware('throttle:60,1')->name('gamehub.hit');
+});
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
@@ -50,6 +57,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('themes/{key}', [Admin\ThemeController::class, 'destroy'])->name('themes.destroy');
         Route::post('themes/reset', [Admin\ThemeController::class, 'reset'])->name('themes.reset');
 
+        Route::prefix('gamehub')->name('gamehub.')->group(function () {
+            Route::get('/', [Admin\GamehubController::class, 'index'])->name('index');
+            Route::put('tampilan', [Admin\GamehubController::class, 'update'])->name('update');
+            Route::get('game/baru', [Admin\GamehubController::class, 'create'])->name('games.create');
+            Route::post('game', [Admin\GamehubController::class, 'store'])->name('games.store');
+            Route::get('game/{game}', [Admin\GamehubController::class, 'edit'])->name('games.edit');
+            Route::put('game/{game}', [Admin\GamehubController::class, 'save'])->name('games.update');
+            Route::patch('game/{game}/tampil', [Admin\GamehubController::class, 'toggle'])->name('games.toggle');
+            Route::patch('game/{game}/geser', [Admin\GamehubController::class, 'move'])->name('games.move');
+            Route::delete('game/{game}/unggahan', [Admin\GamehubController::class, 'restore'])->name('games.restore');
+            Route::delete('game/{game}', [Admin\GamehubController::class, 'destroy'])->name('games.destroy');
+        });
         Route::get('iklan', [Admin\AdController::class, 'edit'])->name('ads');
         Route::put('iklan', [Admin\AdController::class, 'update'])->name('ads.update');
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');

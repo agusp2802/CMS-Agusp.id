@@ -26,11 +26,12 @@
         ['admin.tags.index', 'Tag', 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', 'admin.tags.*'],
         ['admin.comments.index', 'Komentar', 'M21 12a8 8 0 0 1-12 7l-6 2 2-5a8 8 0 1 1 16-4z', 'admin.comments.*'],
         ['admin.themes.index', 'Tema', 'M12 22a10 10 0 1 1 10-10c0 2.5-2 3-3.5 3H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 10.5h.01M10.5 7h.01M15 7.5h.01', 'admin.themes.*'],
+        ['admin.gamehub.index', 'Gamehub', 'M7 8h10a5 5 0 0 1 0 10c-2 0-2.500-2-5-2s-3 2-5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M15.5 12h.01M17.500 14h.01', 'admin.gamehub.*'],
         ['admin.ads', 'Iklan', 'M3 10v4h4l8 5V5l-8 5zM18.5 9a4 4 0 0 1 0 6M8 14l1.5 6H12', 'admin.ads'],
         ['admin.settings', 'Pengaturan', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', 'admin.settings'],
     ];
     if (auth()->user()->role !== 'admin') {
-        $nav = array_filter($nav, fn ($n) => $n[0] !== 'admin.ads');
+        $nav = array_filter($nav, fn ($n) => ! in_array($n[0], ['admin.ads', 'admin.gamehub.index'], true));
     }
 @endphp
 <div class="flex min-h-screen">
